@@ -61,7 +61,7 @@ class ObWelcome extends StatelessWidget {
           Positioned.fill(
               child: Image.asset(SageImages.welcome, fit: BoxFit.cover)),
           const Positioned.fill(
-              child: const ColoredBox(color: const Color.fromRGBO(12, 14, 10, 0.55))),
+              child: ColoredBox(color: Color.fromRGBO(12, 14, 10, 0.55))),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 30),
             child: Column(

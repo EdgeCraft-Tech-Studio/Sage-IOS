@@ -92,8 +92,9 @@ class _DebugHandleOverlay extends StatelessWidget {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () {
-              if (Get.currentRoute != Routes.nativeDebug)
+              if (Get.currentRoute != Routes.nativeDebug) {
                 Get.toNamed(Routes.nativeDebug);
+              }
             },
             child: Container(
               width: 16,

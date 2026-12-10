@@ -34,8 +34,9 @@ enum NativeAuthStatus {
   static NativeAuthStatus parse(Object? raw) {
     if (raw is String) {
       for (final value in NativeAuthStatus.values) {
-        if (value != NativeAuthStatus.unknown && value.wire == raw)
+        if (value != NativeAuthStatus.unknown && value.wire == raw) {
           return value;
+        }
       }
     }
     return NativeAuthStatus.unknown;
@@ -73,8 +74,9 @@ class BridgeInfo {
     final o = m['osVersion'];
     final s = m['isSimulator'];
     final f = m['familyControlsAvailable'];
-    if (v is! int || p is! String || o is! String || s is! bool || f is! bool)
+    if (v is! int || p is! String || o is! String || s is! bool || f is! bool) {
       return null;
+    }
     return BridgeInfo(
       bridgeVersion: v,
       platform: _clip(p),

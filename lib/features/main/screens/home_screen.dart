@@ -13,8 +13,6 @@ import 'package:sage/utils/constants/sage_theme.dart';
 import 'package:sage/utils/helpers/helpers.dart';
 import 'package:sage/features/authentication/controller/auth_controller.dart';
 
-const _shadow = [Shadow(color: Color(0x8C000000), blurRadius: 6)];
-
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -40,7 +38,7 @@ class _Backdrop extends StatelessWidget {
               child: ColoredBox(
                   color: T.dark
                       ? Color.fromRGBO(16, 18, 13, darkAlpha)
-                      : const Color.fromRGBO(245, 242, 234, 0.45)),
+                      : const Color.fromRGBO(245, 242, 234, 0.72)),
             ),
           ],
         ),
@@ -67,7 +65,7 @@ class _FreeHome extends StatelessWidget {
                 child: ColoredBox(
                     color: T.dark
                         ? const Color.fromRGBO(16, 18, 13, 0.62)
-                        : const Color.fromRGBO(245, 242, 234, 0.55))),
+                        : const Color.fromRGBO(245, 242, 234, 0.72))),
           ]),
         ),
         Positioned.fill(
@@ -79,11 +77,13 @@ class _FreeHome extends StatelessWidget {
                 Row(children: [
                   const SageMark(size: 26),
                   const SizedBox(width: 10),
-                  Text('${greet()}, ${name.isEmpty ? 'friend' : name}',
-                      style: ts(22, w: FontWeight.w700)),
+                  Expanded(
+                    child: Text('${greet()}, ${name.isEmpty ? 'friend' : name}',
+                        style: ts(25, w: FontWeight.w700, lh: 31)),
+                  ),
                 ]),
                 const SizedBox(height: 4),
-                Text("Here's your screen time. That's all the free app does.",
+                Text("A little awareness goes a long way.",
                     style: ts(13.5, c: T.sub)),
                 const SizedBox(height: 20),
                 AppCard(
@@ -92,11 +92,11 @@ class _FreeHome extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('TODAY',
-                          style: ts(12, w: FontWeight.w700, c: T.sub, ls: 2)),
+                      Text('Screen time today',
+                          style: ts(13, w: FontWeight.w600, c: T.sub)),
                       const SizedBox(height: 4),
                       Text(fmtH(d.s.usedToday),
-                          style: ts(46, w: FontWeight.w800)),
+                          style: ts(44, w: FontWeight.w700)),
                       Container(
                           height: 1,
                           color: T.line,
@@ -107,8 +107,8 @@ class _FreeHome extends StatelessWidget {
                       ]),
                       const SizedBox(height: 16),
                       Text(
-                          'Tracking every app, always. Insights, limits and your mentor stay off until SAGE is active.',
-                          style: ts(11.5, c: T.sub, lh: 17)),
+                          'View your screen time here. Insights, limits and your mentor are available with an active membership.',
+                          style: ts(13, c: T.sub, lh: 20)),
                     ],
                   ),
                 ),
@@ -133,7 +133,7 @@ class _FreeHome extends StatelessWidget {
         children: [
           Text(k, style: ts(12, c: T.sub)),
           const SizedBox(height: 2),
-          Text(v, style: ts(20, w: FontWeight.w800))
+          Text(v, style: ts(20, w: FontWeight.w700))
         ],
       );
 }
@@ -147,7 +147,7 @@ class _RestartLink extends StatelessWidget {
           onTap: () => Get.find<AuthController>().signOut(),
           child: Padding(
               padding: const EdgeInsets.fromLTRB(8, 26, 8, 8),
-              child: Text('↺  Restart demo', style: ts(12.5, c: T.sub))),
+              child: Text('Restart demo', style: ts(12, c: T.sub))),
         ),
       );
 }
@@ -161,9 +161,10 @@ class _PaidHome extends StatelessWidget {
     final u = Get.find<UserController>();
     final m = Get.find<MainController>();
     final d = Get.find<DashboardController>();
+
     return Stack(
       children: [
-        const _Backdrop(darkAlpha: 0.5),
+        const _Backdrop(darkAlpha: 0.62),
         const Positioned.fill(child: FloatingLeaves(count: 5)),
         Positioned.fill(
           child: Obx(() {
@@ -174,237 +175,86 @@ class _PaidHome extends StatelessWidget {
             final connected = p.puckConnected;
             final streak = p.streak;
             final left = m.extendLeft.value;
+            final name = p.name.isEmpty ? 'friend' : p.name;
+
             return SingleChildScrollView(
-              padding: const EdgeInsets.only(bottom: 120),
-              child: Column(
-                children: [
-                  if (!connected)
-                    Tap(
-                      onTap: () => u.up((x) => x.copyWith(puckConnected: true)),
-                      child: Container(
-                        margin: EdgeInsets.fromLTRB(16, kTop, 16, 0),
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                            color: kOver,
-                            borderRadius: BorderRadius.circular(14)),
-                        child: Row(children: [
-                          const Text('⚠️',
-                              style: TextStyle(
-                                  fontSize: 20,
-                                  decoration: TextDecoration.none)),
-                          const SizedBox(width: 11),
-                          Expanded(
-                            child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('SAGE puck disconnected',
-                                      style: ts(14.5,
-                                          w: FontWeight.w800, c: Colors.white)),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                      "You're unprotected — your limit won't buzz. Snap the puck back on your phone.",
-                                      style: ts(12.5,
-                                          c: Colors.white.withAlpha(235),
-                                          lh: 17)),
-                                ]),
-                          ),
-                          const SizedBox(width: 8),
-                          Text('Reconnect ›',
-                              style:
-                                  ts(13, w: FontWeight.w800, c: Colors.white)),
-                        ]),
-                      ),
-                    ),
-                  SizedBox(
-                    height: connected ? 322 : 250,
-                    child: Stack(children: [
-                      Positioned(
-                        top: kTop - 2,
-                        left: 22,
-                        right: 22,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('${greet()},',
-                                      style: ts(14, c: kCream, sh: _shadow)),
-                                  Text(p.name.isEmpty ? 'friend' : p.name,
-                                      style: ts(24,
-                                          w: FontWeight.w700,
-                                          c: kCream,
-                                          sh: _shadow)),
-                                ]),
-                            Tap(
-                              onTap: () => u.up(
-                                  (x) => x.copyWith(puckConnected: !connected)),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 8),
-                                decoration: BoxDecoration(
-                                    color: connected
-                                        ? const Color.fromRGBO(0, 0, 0, 0.42)
-                                        : kOver,
-                                    borderRadius: BorderRadius.circular(16)),
-                                child: Column(children: [
-                                  TinyLeaf(
-                                      size: 20,
-                                      color: connected
-                                          ? const Color(0xFF7CE0A0)
-                                          : Colors.white),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                      connected ? '${d.s.puckBattery}%' : 'OFF',
-                                      style: ts(13,
-                                          w: FontWeight.w800, c: kCream)),
-                                ]),
-                              ),
-                            ),
-                          ],
+              padding: EdgeInsets.fromLTRB(22, kTop, 22, 120),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _greeting(
+                        name: name,
+                        connected: connected,
+                        batteryLabel: '${d.s.puckBattery}%',
+                        onToggle: () => u.up(
+                          (x) => x.copyWith(puckConnected: !connected),
                         ),
                       ),
-                      Positioned(
-                        top: kTop + 46,
-                        left: 0,
-                        right: 0,
-                        child: Center(
-                          child: Tap(
-                            onTap: () => m.celebrate.value = streak > 0
-                                ? (
-                                    title: 'Day $streak!',
-                                    sub:
-                                        'Another day under your limit. The leaf is proud of you.'
-                                  )
-                                : (
-                                    title: 'Day 0',
-                                    sub:
-                                        'Streak reset — stay under your limit tomorrow to start again.'
-                                  ),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 15, vertical: 8),
-                              decoration: BoxDecoration(
-                                  color: const Color.fromRGBO(0, 0, 0, 0.42),
-                                  borderRadius: BorderRadius.circular(100)),
-                              child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Text('🔥',
-                                        style: TextStyle(
-                                            fontSize: 14,
-                                            decoration: TextDecoration.none)),
-                                    const SizedBox(width: 7,),
-                                    Text(
-                                        streak > 0
-                                            ? '$streak-day streak'
-                                            : 'Streak reset',
-                                        style: ts(13.5,
-                                            w: FontWeight.w800, c: kCream)),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                        streak > 0
-                                            ? 'keep going'
-                                            : 'day 0 · start again',
-                                        style: ts(12.5,
-                                            w: FontWeight.w600,
-                                            c: const Color(0xFFE7D6A8))),
-                                  ]),
-                            ),
-                          ),
+                      if (!connected) ...[
+                        const SizedBox(height: 16),
+                        _connectionNotice(
+                          () => u.up((x) => x.copyWith(puckConnected: true)),
                         ),
-                      ),
-                      Positioned(
-                        bottom: 2,
-                        left: 0,
-                        right: 0,
-                        child:
-                            Column(mainAxisSize: MainAxisSize.min, children: [
-                          _LeafChar(onTap: () => m.open(OverlayKind.mentor)),
-                          const SizedBox(height: 4),
-                          Tap(
-                            onTap: () => m.open(OverlayKind.mentor),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 6),
-                              decoration: BoxDecoration(
-                                  color: T.card,
-                                  border: Border.all(color: T.line),
-                                  borderRadius: BorderRadius.circular(100)),
-                              child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text('Ask Sage',
-                                        style: ts(11.5, w: FontWeight.w600)),
-                                    const SizedBox(width: 5),
-                                    Text('›', style: ts(12, c: T.gold)),
-                                  ]),
-                            ),
-                          ),
-                        ]),
-                      ),
-                    ]),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(30, 18, 30, 0),
-                    child: Text(pickDaily(kMentorLines),
-                        textAlign: TextAlign.center,
-                        style: ts(14.5,
-                            c: T.goldSoft, st: FontStyle.italic, lh: 21)),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 22),
-                    child: Column(children: [
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: Tap(
-                            onTap: () => m.open(OverlayKind.share),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 7),
-                              decoration: BoxDecoration(
-                                  color: T.card,
-                                  border: Border.all(color: T.line),
-                                  borderRadius: BorderRadius.circular(100)),
-                              child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text('↗',
-                                        style: ts(14,
-                                            w: FontWeight.w700, c: T.gold)),
-                                    const SizedBox(width: 6),
-                                    Text('Share stats',
-                                        style: ts(12.5, w: FontWeight.w600)),
-                                  ]),
-                            ),
-                          ),
-                        ),
-                      ),
+                      ],
+                      const SizedBox(height: 22),
+                      Center(child: _streakBadge(m, streak)),
                       const SizedBox(height: 12),
+                      _LeafChar(onTap: () => m.open(OverlayKind.mentor)),
+                      const SizedBox(height: 4),
+                      Center(child: _mentorButton(m)),
+                      const SizedBox(height: 14),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(
+                          pickDaily(kMentorLines),
+                          textAlign: TextAlign.center,
+                          style: ts(14, c: _mutedHero, lh: 21),
+                        ),
+                      ),
+                      const SizedBox(height: 30),
+                      Text('Daily screen time',
+                          textAlign: TextAlign.center,
+                          style: ts(16, w: FontWeight.w600, c: _heroInk)),
+                      const SizedBox(height: 16),
                       if (left != null)
                         _extendRing(left)
                       else
                         _limitRing(m, used, limit, over),
-                      const SizedBox(height: 22),
-                      Row(children: [
-                        for (final id in const ['focus', 'sleep', 'balance'])
-                          Expanded(
-                              child: _PillarBubble(
-                                  id: id, onTap: () => m.openPillar(id)))
-                      ]),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 30),
+                      Text('Your balance',
+                          style: ts(18, w: FontWeight.w700, c: _heroInk)),
+                      const SizedBox(height: 14),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (final id in const ['focus', 'sleep', 'balance'])
+                            Expanded(
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 3),
+                                child: _PillarBubble(
+                                  id: id,
+                                  onTap: () => m.openPillar(id),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
                       const _SageNotes(),
                       const SizedBox(height: 14),
                       _DistractingWidget(items: d.s.distracting),
                       const SizedBox(height: 14),
                       _RankTrail(onTap: () => m.open(OverlayKind.achieve)),
+                      const SizedBox(height: 20),
+                      _ShareProgress(onTap: () => m.open(OverlayKind.share)),
                       const _RestartLink(),
-                    ]),
+                    ],
                   ),
-                ],
+                ),
               ),
             );
           }),
@@ -413,71 +263,272 @@ class _PaidHome extends StatelessWidget {
     );
   }
 
-  Widget _extendRing(int left) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Column(children: [
-          Ring(
-            pct: left / 900,
-            size: 230,
-            stroke: 16,
-            color: kOver,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text('${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}',
-                  style: ts(44, w: FontWeight.w800)),
-              const SizedBox(height: 2),
-              Text('extra time', style: ts(13, c: T.sub)),
-              const SizedBox(height: 10),
-              Container(
+  Color get _heroInk => T.dark ? kCream : kInk;
+  Color get _mutedHero => T.dark ? kCream.withAlpha(210) : kInk.withAlpha(205);
+
+  Widget _greeting({
+    required String name,
+    required bool connected,
+    required String batteryLabel,
+    required VoidCallback onToggle,
+  }) =>
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${greet()},', style: ts(14, c: _mutedHero, lh: 20)),
+                const SizedBox(height: 3),
+                Text(name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: ts(19, w: FontWeight.w400, c: _heroInk, lh: 35)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 14),
+          Semantics(
+            button: true,
+            label: connected
+                ? 'Puck connected, battery $batteryLabel'
+                : 'Puck disconnected',
+            child: Tap(
+              onTap: onToggle,
+              child: Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                    color: kOver.withAlpha(0x22),
-                    borderRadius: BorderRadius.circular(100)),
-                child: Text('⚠ streak at risk',
-                    style: ts(12, w: FontWeight.w800, c: kOver)),
+                  color: T.card,
+                  border: Border.all(color: T.line),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TinyLeaf(size: 19, color: connected ? T.good : kOver),
+                    const SizedBox(width: 8),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Puck', style: ts(11, c: T.sub)),
+                        const SizedBox(height: 2),
+                        Text(connected ? batteryLabel : 'Offline',
+                            style: ts(14, w: FontWeight.w700)),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ]),
+            ),
+          ),
+        ],
+      );
+
+  Widget _connectionNotice(VoidCallback onReconnect) => Tap(
+        onTap: onReconnect,
+        child: AppCard(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.bluetooth_disabled_rounded, color: kOver, size: 23),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Puck disconnected',
+                        style: ts(14, w: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    Text('Reconnect your puck to receive haptic reminders.',
+                        style: ts(13, c: T.sub, lh: 19)),
+                    const SizedBox(height: 9),
+                    Text('Reconnect ›',
+                        style: ts(13, w: FontWeight.w700, c: T.gold)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+
+  Widget _streakBadge(MainController m, int streak) => Tap(
+        onTap: () => m.celebrate.value = streak > 0
+            ? (
+                title: 'Day $streak!',
+                sub: 'Another day under your limit. The leaf is proud of you.'
+              )
+            : (
+                title: 'Day 0',
+                sub:
+                    'Streak reset — stay under your limit tomorrow to start again.'
+              ),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            color: T.card,
+            border: Border.all(color: T.line),
+            borderRadius: BorderRadius.circular(100),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.local_fire_department_rounded,
+                  color: T.gold, size: 19),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                    streak > 0 ? '$streak-day streak' : 'Day 0 · Start again',
+                    style: ts(13, w: FontWeight.w700)),
+              ),
+            ],
+          ),
+        ),
+      );
+
+  Widget _mentorButton(MainController m) => Tap(
+        onTap: () => m.open(OverlayKind.mentor),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 10),
+          decoration: BoxDecoration(
+            color: T.card,
+            border: Border.all(color: T.line),
+            borderRadius: BorderRadius.circular(100),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Ask Sage', style: ts(13, w: FontWeight.w600)),
+              const SizedBox(width: 7),
+              Icon(Icons.arrow_forward_rounded, size: 15, color: T.gold),
+            ],
+          ),
+        ),
+      );
+
+  Widget _extendRing(int left) => Column(
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Ring(
+              pct: (left / 900).clamp(0.0, 1.0).toDouble(),
+              size: 230,
+              stroke: 15,
+              color: kOver,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                      '${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}',
+                      style: ts(43, w: FontWeight.w700, c: _heroInk)),
+                  const SizedBox(height: 4),
+                  Text('Extra time', style: ts(13, c: _mutedHero)),
+                  const SizedBox(height: 12),
+                  _statusLabel('Streak at risk', kOver),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 12),
-          Text('put it down before the timer ends', style: ts(12, c: T.sub)),
-        ]),
+          Text('Put it down before the timer ends.',
+              textAlign: TextAlign.center,
+              style: ts(12, c: _mutedHero, lh: 18)),
+        ],
       );
 
   Widget _limitRing(MainController m, double used, double limit, bool over) {
     final col = over ? kOver : T.good;
+    final pct = limit > 0 ? (used / limit).clamp(0.0, 1.0).toDouble() : 0.0;
     return Tap(
       onTap: m.triggerLimit,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Column(children: [
-          Ring(
-            pct: used / limit,
-            size: 230,
-            stroke: 16,
-            color: over ? kOver : T.gold,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(fmtH(used), style: ts(46, w: FontWeight.w800)),
-              const SizedBox(height: 2),
-              Text('of ${fmtH(limit)} today', style: ts(14, c: T.sub)),
-              const SizedBox(height: 10),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                decoration: BoxDecoration(
-                    color: col.withAlpha(0x22),
-                    borderRadius: BorderRadius.circular(100)),
-                child: Text(
-                    over ? 'over your line' : '${fmtH(limit - used)} left',
-                    style: ts(12.5, w: FontWeight.w700, c: col)),
+      child: Column(
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Ring(
+              pct: pct,
+              size: 230,
+              stroke: 15,
+              color: over ? kOver : T.gold,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(fmtH(used),
+                      style: ts(42, w: FontWeight.w700, c: _heroInk)),
+                  const SizedBox(height: 4),
+                  Text('of ${fmtH(limit)} daily limit',
+                      style: ts(13, c: _mutedHero)),
+                  const SizedBox(height: 12),
+                  _statusLabel(
+                      over ? 'Over your limit' : '${fmtH(limit - used)} left',
+                      col),
+                ],
               ),
-            ]),
+            ),
           ),
           const SizedBox(height: 12),
-          Text('tap to preview the limit moment ›', style: ts(12, c: T.sub)),
-        ]),
+          Text('Tap to preview the limit moment ›',
+              textAlign: TextAlign.center,
+              style: ts(12, c: _mutedHero, lh: 18)),
+        ],
       ),
     );
   }
+
+  Widget _statusLabel(String label, Color color) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: T.card,
+          border: Border.all(color: color.withAlpha(110)),
+          borderRadius: BorderRadius.circular(100),
+        ),
+        child: Text(label, style: ts(12, w: FontWeight.w600)),
+      );
+}
+
+// Sharing is a secondary action, not part of the daily progress hero.
+class _ShareProgress extends StatelessWidget {
+  const _ShareProgress({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+        onTap: onTap,
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: T.gold.withAlpha(26),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(Icons.ios_share_rounded, color: T.gold, size: 21),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Share your progress',
+                      style: ts(15, w: FontWeight.w700)),
+                  const SizedBox(height: 4),
+                  Text('Preview your personal stats card.',
+                      style: ts(12.5, c: T.sub, lh: 18)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(Icons.chevron_right_rounded, color: T.sub, size: 21),
+          ],
+        ),
+      );
 }
 
 // ── Pieces ───────────────────────────────────────────────────────────────────
@@ -582,7 +633,6 @@ class _PillarBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = Get.find<DashboardController>().pillars[id]!;
-    const sh = [Shadow(color: Color(0x2E000000), blurRadius: 4)];
     return Tap(
       onTap: onTap,
       pressedScale: 0.96,
@@ -590,22 +640,25 @@ class _PillarBubble extends StatelessWidget {
       child: Column(children: [
         Container(
           decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [
-            BoxShadow(color: p.accent.withAlpha(90), blurRadius: 15)
+            BoxShadow(color: p.accent.withAlpha(34), blurRadius: 12)
           ]),
-          child: Ring(
-            pct: p.score / 100,
-            size: 94,
-            stroke: 7,
-            color: p.accent,
-            track: T.dark
-                ? Colors.white.withAlpha(36)
-                : Colors.white.withAlpha(140),
-            child:
-                Text('${p.score}', style: ts(22, w: FontWeight.w800, sh: sh)),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Ring(
+              pct: p.score / 100,
+              size: 94,
+              stroke: 7,
+              color: p.accent,
+              track: T.dark
+                  ? Colors.white.withAlpha(36)
+                  : Colors.white.withAlpha(140),
+              child: Text('${p.score}', style: ts(23, w: FontWeight.w700)),
+            ),
           ),
         ),
         const SizedBox(height: 10),
-        Text(p.label, style: ts(12.5, w: FontWeight.w700, sh: sh)),
+        Text(p.label,
+            textAlign: TextAlign.center, style: ts(13, w: FontWeight.w600)),
       ]),
     );
   }
@@ -616,16 +669,15 @@ class _SageNotes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppCard(
-        margin: const EdgeInsets.only(top: 14),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+        padding: const EdgeInsets.all(18),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             const SageMark(size: 15),
             const SizedBox(width: 8),
-            Text('SAGE NOTICED',
-                style: ts(11, w: FontWeight.w800, c: T.sub, ls: 2)),
+            Expanded(
+                child: Text('Sage noticed', style: ts(16, w: FontWeight.w700))),
           ]),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           for (var i = 0; i < kInsights.length; i++)
             Padding(
               padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
@@ -635,7 +687,7 @@ class _SageNotes extends StatelessWidget {
                     style: const TextStyle(
                         fontSize: 13, decoration: TextDecoration.none)),
                 const SizedBox(width: 9),
-                Expanded(child: Text(kInsights[i].$2, style: ts(12.5, lh: 17))),
+                Expanded(child: Text(kInsights[i].$2, style: ts(13.5, lh: 21))),
               ]),
             ),
         ]),
@@ -656,20 +708,24 @@ class _DistractingWidget extends StatelessWidget {
                 decoration:
                     const BoxDecoration(shape: BoxShape.circle, color: kOver)),
             const SizedBox(width: 8),
-            Text('Pulling at you today', style: ts(15, w: FontWeight.w700)),
+            Expanded(
+                child: Text('Pulling at you today',
+                    style: ts(16, w: FontWeight.w700))),
           ]),
           const SizedBox(height: 14),
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             for (final (name, hrs) in items)
               Expanded(
                 child: Column(children: [
-                  AppIcon(name: name, size: 50),
+                  FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: AppIcon(name: name, size: 46)),
                   const SizedBox(height: 7),
-                  Text(fmtH(hrs), style: ts(12.5, w: FontWeight.w800)),
+                  Text(fmtH(hrs), style: ts(13, w: FontWeight.w700)),
                   Text(name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: ts(10, c: T.sub)),
+                      style: ts(11, c: T.sub)),
                 ]),
               ),
           ]),
@@ -689,7 +745,7 @@ class _RankTrail extends StatelessWidget {
     return AppCard(
       onTap: onTap,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('YOUR PATH', style: ts(11, w: FontWeight.w700, c: T.sub, ls: 2)),
+        Text('Your path', style: ts(16, w: FontWeight.w700)),
         const SizedBox(height: 16),
         Stack(children: [
           Positioned(
@@ -725,7 +781,9 @@ class _RankTrail extends StatelessWidget {
                   const SizedBox(height: 7),
                   Text(kRanks[i].$1.split(' ').first,
                       maxLines: 1,
-                      style: ts(9,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: ts(10,
                           w: i == idx ? FontWeight.w700 : FontWeight.w400,
                           c: i == idx ? T.gold : T.sub)),
                 ]),

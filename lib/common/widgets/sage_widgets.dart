@@ -539,7 +539,7 @@ class AuthShell extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Center(child: const Wordmark(size: 44)),
+                      const Center(child: Wordmark(size: 44)),
                       const SizedBox(height: 12),
                       Text(subtitle,
                           textAlign: TextAlign.center, style: ts(14, c: T.sub)),
