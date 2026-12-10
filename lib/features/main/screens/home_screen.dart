@@ -333,7 +333,7 @@ class _PaidHome extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.bluetooth_disabled_rounded, color: kOver, size: 23),
+              const Icon(Icons.bluetooth_disabled_rounded, color: kOver, size: 23),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
