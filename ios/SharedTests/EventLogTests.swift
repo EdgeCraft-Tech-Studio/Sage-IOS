@@ -236,7 +236,8 @@ final class EventLogTests: XCTestCase {
     // Regression: a log restarted below the cursor (wiped + clock moved back) must be delivered, not hidden.
     func testLogRestartedBelowTheCursorIsRedeliveredAndReported() throws {
         let d = try makeDefaults()
-        storeLog(d, .shield, ids: [1, 2])
+        storeLog(d, .monitor, ids: [8, 9]) // the monitor log is healthy and fully read (cursor 9)
+        storeLog(d, .shield, ids: [1, 2]) // the shield log restarted below the cursor (50)
         let reader = EventLogReader(defaults: d)
         let result = reader.readAll(afterCursor: EventCursor(monitor: 9, shield: 50, app: 0))
         XCTAssertTrue(result.eventsMissed)

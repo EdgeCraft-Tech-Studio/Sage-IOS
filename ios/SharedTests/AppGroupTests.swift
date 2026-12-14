@@ -64,12 +64,10 @@ final class AppGroupTests: XCTestCase {
     }
 
     func testAvailableContainerReturnsDefaultsAndAsksForTheRightGroup() throws {
-        var asked: String?
         let url = URL(fileURLWithPath: NSTemporaryDirectory())
-        _ = try AppGroup.defaults(identifier: "group.com.example.sage", containerLookup: { id in
-            asked = id
-            return url
-        })
-        XCTAssertEqual(asked, "group.com.example.sage")
+        // The lookup answers only for the expected group, so asking for any other group would throw.
+        XCTAssertNoThrow(try AppGroup.defaults(identifier: "group.com.example.sage", containerLookup: { id in
+            id == "group.com.example.sage" ? url : nil
+        }))
     }
 }
