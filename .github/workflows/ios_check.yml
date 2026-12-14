@@ -1,0 +1,130 @@
+# SAGE - iOS check on a cloud Mac (GitHub Actions). No signing, no secrets, nothing is uploaded to Apple.
+#
+# It runs automatically when you push to a branch whose name starts with "check/", for example:
+#   git checkout -b check/step2   then   git push -u origin check/step2
+# You can also start it by hand: GitHub > Actions > "iOS check" > Run workflow.
+#
+# What it proves:
+#   1. The shared Swift unit tests (ios/SharedTests) compile and pass.
+#   2. The whole iOS app, INCLUDING every native Swift file, compiles exactly like the TestFlight build
+#      (same Flutter version, release mode, SAGE_TEST_BUILD=true), only without signing.
+#   3. The built app has the right App Group id, minimum iOS 18.4 and the entitlements setting.
+# What it cannot prove: anything that needs a real iPhone or Apple signing (Screen Time permission,
+# the App Group entitlement at run time). Only the TestFlight build on the iPhone shows those.
+
+name: iOS check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['check/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios-check:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Show Xcode and Swift versions
+        run: |
+          xcodebuild -version
+          swift --version
+
+      # ---------------------------------------------------------------- 1. Swift unit tests
+      - name: Swift unit tests (Shared + SharedTests, run on macOS)
+        run: |
+          rm -rf .ci/SharedCheck
+          mkdir -p .ci/SharedCheck/Tests/SharedCheckTests
+          cp ios/Runner/Shared/*.swift ios/SharedTests/*.swift .ci/SharedCheck/Tests/SharedCheckTests/
+          cat > .ci/SharedCheck/Package.swift <<'PKG'
+          // swift-tools-version:5.10
+          import PackageDescription
+          let package = Package(
+              name: "SharedCheck",
+              platforms: [.macOS(.v14)],
+              targets: [.testTarget(name: "SharedCheckTests", path: "Tests/SharedCheckTests")],
+              swiftLanguageVersions: [.v5]
+          )
+          PKG
+          cd .ci/SharedCheck
+          swift test 2>&1 | tee ../../swift-tests.log
+          echo "----"
+          grep -E "Executed [0-9]+ tests" ../../swift-tests.log | tail -1
+
+      # ---------------------------------------------------------------- 2. Full app compile
+      - name: Install Flutter 3.47.7
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: stable
+          cache: true
+
+      - name: Install Ruby (for the Xcode project tool)
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Flutter packages
+        run: |
+          flutter --version
+          flutter pub get
+
+      - name: Add the native Swift folders to the Xcode project (this cloud copy only)
+        run: |
+          gem install xcodeproj --no-document
+          ruby tools/ci/add_native_files.rb
+
+      - name: Build the iOS app like TestFlight (release, test build, no signing)
+        run: |
+          flutter build ios --release --no-codesign --dart-define=SAGE_TEST_BUILD=true 2>&1 | tee ios-build.log
+
+      # ---------------------------------------------------------------- 3. Checks on the built app
+      - name: Check the built app
+        run: |
+          fail=0
+          for f in AppGroup StrictInput StorageBridge ScreenTimeBridge AuthorizationService BridgeRegistry; do
+            if find build/ios "$HOME/Library/Developer/Xcode/DerivedData" -name "$f.o" 2>/dev/null | grep -q .; then echo "PASS compiled: $f.swift"; else echo "FAIL not compiled: $f.swift"; fail=1; fi
+          done
+
+          APP=$(find build/ios -type d -name "Runner.app" -path "*iphoneos*" | head -1)
+          echo "App: $APP"
+          GROUP=$(/usr/libexec/PlistBuddy -c "Print :SageAppGroup" "$APP/Info.plist" 2>/dev/null || true)
+          MINOS=$(/usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$APP/Info.plist" 2>/dev/null || true)
+          BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist" 2>/dev/null || true)
+          echo "Bundle ID: $BUNDLE"
+          if [[ "$GROUP" == group.* && "$GROUP" != *'$('* ]]; then echo "PASS SageAppGroup = $GROUP"; else echo "FAIL SageAppGroup is '$GROUP'"; fail=1; fi
+          if [[ "$GROUP" == "group.$BUNDLE" ]]; then echo "PASS App Group matches the bundle ID"; else echo "FAIL App Group '$GROUP' is not group.$BUNDLE"; fail=1; fi
+          if [[ "$MINOS" == "18.4" ]]; then echo "PASS MinimumOSVersion = 18.4"; else echo "FAIL MinimumOSVersion is '$MINOS' (must be 18.4)"; fail=1; fi
+
+          SETTINGS=$(xcodebuild -showBuildSettings -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release 2>/dev/null)
+          ENT=$(echo "$SETTINGS" | awk -F' = ' '/^ *CODE_SIGN_ENTITLEMENTS = /{print $2; exit}')
+          if [[ -n "$ENT" && -f "ios/$ENT" ]]; then echo "PASS CODE_SIGN_ENTITLEMENTS = $ENT"; else echo "FAIL CODE_SIGN_ENTITLEMENTS is '$ENT'"; fail=1; fi
+          if grep -q "$GROUP" "ios/$ENT" 2>/dev/null && grep -q "com.apple.developer.family-controls" "ios/$ENT" 2>/dev/null; then
+            echo "PASS entitlements list Family Controls and $GROUP"
+          else
+            echo "FAIL entitlements do not list Family Controls and $GROUP"; fail=1
+          fi
+          exit $fail
+
+      - name: Save the logs and the fixed Xcode project file
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-check-results
+          path: |
+            swift-tests.log
+            ios-build.log
+            ios/Runner.xcodeproj/project.pbxproj
+          if-no-files-found: ignore
