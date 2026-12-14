@@ -7,14 +7,24 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		129259B34AF4E4ECF2531248 /* RoughUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA7AC019907F00AE01863ABF /* RoughUsage.swift */; };
+		144A85C0199F512C5D41A58B /* RulesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0552F75540FCB2DA23886135 /* RulesStore.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
+		190DAD6477D3BD7C46D53530 /* Rules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C46E2E14A57DB9FAF290020 /* Rules.swift */; };
 		227128F97F8375279DE43FA3 /* AuthorizationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 055953AB1EBB63256022B0E7 /* AuthorizationService.swift */; };
+		2B2AA5350975CB80188384F8 /* StrictInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66A20A235DABAF95A99B179A /* StrictInput.swift */; };
+		2C6C113D5D78F49B0D0F5D37 /* ShieldCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0041B408DE115D364F586866 /* ShieldCopy.swift */; };
+		323A8238CBAB8EBDC490D83A /* SelectionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAAC1EC0E89C2529ACD67917 /* SelectionStore.swift */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
+		3D43CF6BF56817F48E27DB87 /* ShieldReason.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E9D02BA5408119B9E7F68B /* ShieldReason.swift */; };
+		40438DABCB7A081441F853B3 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2778FD95990E92A29A825F3C /* AppGroup.swift */; };
 		4844F19F1E69B9A8DD212DFC /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 36F377B818E4F9D8BF5531E6 /* Pods_Runner.framework */; };
+		4C47F9DB098EAA16B0C25572 /* NamedStores.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54106DFE5F12FDEF3E8A0F9A /* NamedStores.swift */; };
 		4F0CDDF74560AF3B5B982E34 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AB4BAAB5F85C0EC1FA734378 /* Pods_RunnerTests.framework */; };
 		5C67AE8E929B92545D97B463 /* PuckBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB4EF1E40B01494C8C69B0BB /* PuckBridge.swift */; };
 		63104E7B803E7FA881725066 /* ReportViewFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 048F457DFAAF427A4953CDC2 /* ReportViewFactory.swift */; };
+		64DB4045C20C1B4D2AF9ABE6 /* PuckProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8475F3EC9C23ADD5E8094A3E /* PuckProtocol.swift */; };
 		6F8F756BF3543F1634AF1C14 /* BridgeRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCE20B3945D2EC53FCC16CC7 /* BridgeRegistry.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
@@ -23,6 +33,9 @@
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		98DB4151743285449B67F419 /* LadderStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0828FBC5B635B10A04DBA3EF /* LadderStore.swift */; };
+		9B6DF6D9ECA42AD80C0591D8 /* StorageBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2F8BCAF770CA442F22121BC /* StorageBridge.swift */; };
+		A93870DECB8F6BEDF18EBF70 /* EventLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35AE5E6310CD643AFF39022C /* EventLog.swift */; };
 		B6C79157AC3FF91CE3EFCCEB /* BridgeValidation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7823AFA99D5A0267F37F3CA4 /* BridgeValidation.swift */; };
 		B9780671C71533DF082F30DA /* BridgeLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 722019CEEF079DDB6108E14B /* BridgeLog.swift */; };
 		BB85B432421171873683D6FA /* BridgeError.swift in Sources */ = {isa = PBXBuildFile; fileRef = C717B67F94277C7EDF49F936 /* BridgeError.swift */; };
@@ -53,19 +66,26 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0041B408DE115D364F586866 /* ShieldCopy.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShieldCopy.swift; sourceTree = "<group>"; };
 		048F457DFAAF427A4953CDC2 /* ReportViewFactory.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReportViewFactory.swift; sourceTree = "<group>"; };
+		0552F75540FCB2DA23886135 /* RulesStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RulesStore.swift; sourceTree = "<group>"; };
 		055953AB1EBB63256022B0E7 /* AuthorizationService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AuthorizationService.swift; sourceTree = "<group>"; };
+		0828FBC5B635B10A04DBA3EF /* LadderStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LadderStore.swift; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		23E030C3431CE801B7A33AA2 /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
+		2778FD95990E92A29A825F3C /* AppGroup.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppGroup.swift; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		343F0DDF9150373C4CA4B43D /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
+		35AE5E6310CD643AFF39022C /* EventLog.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EventLog.swift; sourceTree = "<group>"; };
 		36F377B818E4F9D8BF5531E6 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		39478ED5CBDBD8DF754330ED /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		42B948A9742C12FBBC530A2A /* BridgeContract.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BridgeContract.swift; sourceTree = "<group>"; };
 		4F7BFD440D3FA79BA9221C3A /* ScreenTimeBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenTimeBridge.swift; sourceTree = "<group>"; };
+		54106DFE5F12FDEF3E8A0F9A /* NamedStores.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NamedStores.swift; sourceTree = "<group>"; };
+		66A20A235DABAF95A99B179A /* StrictInput.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StrictInput.swift; sourceTree = "<group>"; };
 		722019CEEF079DDB6108E14B /* BridgeLog.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BridgeLog.swift; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -73,6 +93,7 @@
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
+		8475F3EC9C23ADD5E8094A3E /* PuckProtocol.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PuckProtocol.swift; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -80,13 +101,18 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		9C46E2E14A57DB9FAF290020 /* Rules.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Rules.swift; sourceTree = "<group>"; };
 		AB4BAAB5F85C0EC1FA734378 /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		B2F8BCAF770CA442F22121BC /* StorageBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StorageBridge.swift; sourceTree = "<group>"; };
 		BAB7E17541DEA38A129062B3 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		BB4EF1E40B01494C8C69B0BB /* PuckBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PuckBridge.swift; sourceTree = "<group>"; };
 		C717B67F94277C7EDF49F936 /* BridgeError.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BridgeError.swift; sourceTree = "<group>"; };
 		C84D22D0FC4ACBD0D59AD180 /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		CCE20B3945D2EC53FCC16CC7 /* BridgeRegistry.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BridgeRegistry.swift; sourceTree = "<group>"; };
 		CD78CD09B191B75EA491A52D /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
+		D8E9D02BA5408119B9E7F68B /* ShieldReason.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShieldReason.swift; sourceTree = "<group>"; };
+		EA7AC019907F00AE01863ABF /* RoughUsage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RoughUsage.swift; sourceTree = "<group>"; };
+		FAAC1EC0E89C2529ACD67917 /* SelectionStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SelectionStore.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -138,6 +164,7 @@
 				BB4EF1E40B01494C8C69B0BB /* PuckBridge.swift */,
 				048F457DFAAF427A4953CDC2 /* ReportViewFactory.swift */,
 				4F7BFD440D3FA79BA9221C3A /* ScreenTimeBridge.swift */,
+				B2F8BCAF770CA442F22121BC /* StorageBridge.swift */,
 			);
 			name = Bridge;
 			path = Bridge;
@@ -155,6 +182,26 @@
 			);
 			name = Pods;
 			path = Pods;
+			sourceTree = "<group>";
+		};
+		817694DD2D28C3B7F06777E7 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				2778FD95990E92A29A825F3C /* AppGroup.swift */,
+				35AE5E6310CD643AFF39022C /* EventLog.swift */,
+				0828FBC5B635B10A04DBA3EF /* LadderStore.swift */,
+				54106DFE5F12FDEF3E8A0F9A /* NamedStores.swift */,
+				8475F3EC9C23ADD5E8094A3E /* PuckProtocol.swift */,
+				EA7AC019907F00AE01863ABF /* RoughUsage.swift */,
+				9C46E2E14A57DB9FAF290020 /* Rules.swift */,
+				0552F75540FCB2DA23886135 /* RulesStore.swift */,
+				FAAC1EC0E89C2529ACD67917 /* SelectionStore.swift */,
+				0041B408DE115D364F586866 /* ShieldCopy.swift */,
+				D8E9D02BA5408119B9E7F68B /* ShieldReason.swift */,
+				66A20A235DABAF95A99B179A /* StrictInput.swift */,
+			);
+			name = Shared;
+			path = Shared;
 			sourceTree = "<group>";
 		};
 		9740EEB11CF90186004384FC /* Flutter */ = {
@@ -204,6 +251,7 @@
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				6565B9EFD8EE14D76119CE76 /* Bridge */,
 				1E9096C1AB96C17621D42220 /* ScreenTime */,
+				817694DD2D28C3B7F06777E7 /* Shared */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -447,6 +495,19 @@
 				63104E7B803E7FA881725066 /* ReportViewFactory.swift in Sources */,
 				911F13B6CC57DB8E7ACE6A6B /* ScreenTimeBridge.swift in Sources */,
 				227128F97F8375279DE43FA3 /* AuthorizationService.swift in Sources */,
+				9B6DF6D9ECA42AD80C0591D8 /* StorageBridge.swift in Sources */,
+				40438DABCB7A081441F853B3 /* AppGroup.swift in Sources */,
+				A93870DECB8F6BEDF18EBF70 /* EventLog.swift in Sources */,
+				98DB4151743285449B67F419 /* LadderStore.swift in Sources */,
+				4C47F9DB098EAA16B0C25572 /* NamedStores.swift in Sources */,
+				64DB4045C20C1B4D2AF9ABE6 /* PuckProtocol.swift in Sources */,
+				129259B34AF4E4ECF2531248 /* RoughUsage.swift in Sources */,
+				190DAD6477D3BD7C46D53530 /* Rules.swift in Sources */,
+				144A85C0199F512C5D41A58B /* RulesStore.swift in Sources */,
+				323A8238CBAB8EBDC490D83A /* SelectionStore.swift in Sources */,
+				2C6C113D5D78F49B0D0F5D37 /* ShieldCopy.swift in Sources */,
+				3D43CF6BF56817F48E27DB87 /* ShieldReason.swift in Sources */,
+				2B2AA5350975CB80188384F8 /* StrictInput.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -523,7 +584,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -543,6 +604,7 @@
 				DEVELOPMENT_TEAM = T3NQVMQ5XP;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -654,7 +716,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -706,7 +768,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -728,6 +790,7 @@
 				DEVELOPMENT_TEAM = T3NQVMQ5XP;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -751,6 +814,7 @@
 				DEVELOPMENT_TEAM = T3NQVMQ5XP;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
