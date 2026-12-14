@@ -22,10 +22,27 @@
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>co.sageband.sage</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>sage</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Sage plays audio guidance and does not record you. This permission is only needed by the audio library the app uses.</string>
+	<key>SageAppGroup</key>
+	<string>$(SAGE_APP_GROUP_ID)</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -66,20 +83,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>FlutterDeepLinkingEnabled</key>
-	<false/>
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleURLName</key>
-			<string>co.sageband.sage</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>sage</string>
-			</array>
-		</dict>
-	</array>
-	<key>SageAppGroup</key>
-	<string>$(SAGE_APP_GROUP_ID)</string>
 </dict>
 </plist>
