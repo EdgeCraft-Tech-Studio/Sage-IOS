@@ -220,6 +220,10 @@ final class ScreenTimeBridge {
                 }
             }
 
+        // saveRules, getRules, readEvents, getRoughUsage: shared storage, handled off the main thread.
+        case let name where StorageBridge.shared.handles(name):
+            StorageBridge.shared.handle(method: name, arguments: call.arguments, reply: reply)
+
         case let name where BridgeContract.ScreenTimeMethod.planned.contains(name):
             reply.failure(.notImplemented, method: method)
 

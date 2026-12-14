@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:sage/core/native/native_contract.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -53,7 +53,7 @@ class SageApp extends StatelessWidget {
               statusBarIconBrightness:
                   T.dark ? Brightness.light : Brightness.dark,
             ),
-            child: kDebugMode ? _DebugHandleOverlay(child: app) : app,
+            child: showNativeDebug ? _DebugHandleOverlay(child: app) : app,
           ),
         );
       },
@@ -65,7 +65,7 @@ class SageApp extends StatelessWidget {
         page(Routes.verify, () => const VerifyCodeScreen()),
         page(Routes.onboarding, () => const OnboardingScreen()),
         page(Routes.main, () => const NavigationMenu()),
-        if (kDebugMode)
+        if (showNativeDebug)
           page(Routes.nativeDebug, () => const NativeDebugScreen()),
       ],
     );

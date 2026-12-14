@@ -1,0 +1,18 @@
+// SageIdentity.xcconfig - SAGE's Apple identity. No secrets. Included by Debug.xcconfig and Release.xcconfig.
+// SAGE_BUNDLE_BASE must equal the Runner bundle ID registered in the Apple Developer portal.
+// SAGE_APP_GROUP_ID must be registered in the portal (Identifiers > App Groups) and enabled on every App ID.
+// If you change the group, also change ios/Runner/Runner.entitlements.
+
+SAGE_BUNDLE_BASE = co.sageband.app
+SAGE_APP_GROUP_ID = group.$(SAGE_BUNDLE_BASE)
+
+// Future extension bundle IDs (Task 4). Not used yet.
+SAGE_BUNDLE_ID_MONITOR = $(SAGE_BUNDLE_BASE).monitor
+SAGE_BUNDLE_ID_SHIELDCONFIG = $(SAGE_BUNDLE_BASE).shieldconfig
+SAGE_BUNDLE_ID_SHIELDACTION = $(SAGE_BUNDLE_BASE).shieldaction
+SAGE_BUNDLE_ID_REPORT = $(SAGE_BUNDLE_BASE).report
+
+// Runner only (these xcconfig files are the Runner target's base configuration).
+// A value set directly on the Runner target in Xcode overrides these lines.
+CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements
+IPHONEOS_DEPLOYMENT_TARGET = 18.4

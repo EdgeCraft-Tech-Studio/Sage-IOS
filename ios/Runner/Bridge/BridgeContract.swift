@@ -11,7 +11,7 @@ enum BridgeContract {
     static let puckEvents = "sage/puck/events"
     static let reportViewType = "sage/report"
 
-    /// Allowed range for report timestamps: 2000-01-01 to 2100-01-01 (UTC), in milliseconds.
+    /// Allowed range for timestamps: 2000-01-01 to 2100-01-01 (UTC), in milliseconds.
     static let minTimestampMs: Int64 = 946_684_800_000
     static let maxTimestampMs: Int64 = 4_102_444_800_000
 
@@ -21,13 +21,22 @@ enum BridgeContract {
         static let getAuthorizationStatus = "getAuthorizationStatus"
         static let requestAuthorization = "requestAuthorization"
         static let openSystemSettings = "openSystemSettings"
+        static let saveRules = "saveRules"
+        static let getRules = "getRules"
+        static let readEvents = "readEvents"
+        static let getRoughUsage = "getRoughUsage"
 
         /// Part of the contract but not built yet: must answer E_NOT_IMPLEMENTED.
         static let planned: Set<String> = [
-            "presentActivityPicker", "getSelectionSummary", "clearSelection", "saveRules",
+            "presentActivityPicker", "getSelectionSummary", "clearSelection",
             "startMonitoring", "stopMonitoring", "applyShield", "clearShield",
-            "requestNotificationPermission", "readEvents", "getRoughUsage", "reconcile",
+            "requestNotificationPermission", "reconcile",
         ]
+    }
+
+    enum ReadEvents {
+        static let defaultLimit = 100
+        static let maxLimit = 200
     }
 
     enum PuckMethod {

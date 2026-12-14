@@ -79,5 +79,7 @@
 			</array>
 		</dict>
 	</array>
+	<key>SageAppGroup</key>
+	<string>$(SAGE_APP_GROUP_ID)</string>
 </dict>
 </plist>
