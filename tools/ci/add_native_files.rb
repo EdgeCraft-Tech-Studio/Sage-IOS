@@ -109,6 +109,19 @@ EXT_SHARED.each do |name|
   ext.source_build_phase.add_file_reference(ref, true) unless ext.source_build_phase.files_references.include?(ref)
 end
 
+# new_target links Foundation.framework by the cloud Mac's exact SDK path (for example iPhoneOS26.0.sdk),
+# which does not exist on a Mac with another Xcode version. Swift links Foundation by itself, so remove it.
+ext.frameworks_build_phase.files.dup.each do |build_file|
+  ref = build_file.file_ref
+  next unless ref && ref.display_name == 'Foundation.framework'
+
+  ext.frameworks_build_phase.remove_build_file(build_file)
+  parent = ref.parent
+  ref.remove_from_project
+  parent.remove_from_project if parent.is_a?(Xcodeproj::Project::Object::PBXGroup) && parent.display_name == 'iOS' && parent.children.empty?
+  puts 'removed SDK-path Foundation.framework from the extension'
+end
+
 ext.build_configurations.each do |config|
   config.base_configuration_reference = xcconfig_ref
   s = config.build_settings
