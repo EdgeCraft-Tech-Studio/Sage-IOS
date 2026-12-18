@@ -1,7 +1,7 @@
 # SAGE - iOS check on a cloud Mac (GitHub Actions). No signing, no secrets, nothing is uploaded to Apple.
 #
-# It runs automatically when you push to a branch whose name starts with "check/", for example:
-#   git checkout -b check/step2   then   git push -u origin check/step2
+# It runs automatically when you push to the dev branch:   git push origin dev
+# (main and dev are the only branches; work on dev, merge dev into main when the check is green.)
 # You can also start it by hand: GitHub > Actions > "iOS check" > Run workflow.
 #
 # What it proves:
@@ -17,7 +17,7 @@ name: iOS check
 on:
   workflow_dispatch:
   push:
-    branches: ['check/**']
+    branches: ['dev']
 
 permissions:
   contents: read
@@ -64,10 +64,10 @@ jobs:
           grep -E "Executed [0-9]+ tests" ../../swift-tests.log | tail -1
 
       # ---------------------------------------------------------------- 2. Full app compile
-      - name: Install Flutter 3.47.7
+      - name: Install Flutter 3.50.3
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.47.7'
+          flutter-version: '3.50.3'
           channel: stable
           cache: true
 
@@ -94,7 +94,7 @@ jobs:
       - name: Check the built app
         run: |
           fail=0
-          for f in AppGroup StrictInput StorageBridge ScreenTimeBridge AuthorizationService BridgeRegistry; do
+          for f in AppGroup StrictInput StorageBridge ScreenTimeBridge AuthorizationService BridgeRegistry PuckGatt DemoSignal PuckCentral DemoBridge DemoPicker ActivityMonitorExtension; do
             if find build/ios "$HOME/Library/Developer/Xcode/DerivedData" -name "$f.o" 2>/dev/null | grep -q .; then echo "PASS compiled: $f.swift"; else echo "FAIL not compiled: $f.swift"; fail=1; fi
           done
 
@@ -107,6 +107,29 @@ jobs:
           if [[ "$GROUP" == group.* && "$GROUP" != *'$('* ]]; then echo "PASS SageAppGroup = $GROUP"; else echo "FAIL SageAppGroup is '$GROUP'"; fail=1; fi
           if [[ "$GROUP" == "group.$BUNDLE" ]]; then echo "PASS App Group matches the bundle ID"; else echo "FAIL App Group '$GROUP' is not group.$BUNDLE"; fail=1; fi
           if [[ "$MINOS" == "18.4" ]]; then echo "PASS MinimumOSVersion = 18.4"; else echo "FAIL MinimumOSVersion is '$MINOS' (must be 18.4)"; fail=1; fi
+
+          MODES=$(/usr/libexec/PlistBuddy -c "Print :UIBackgroundModes" "$APP/Info.plist" 2>/dev/null || true)
+          if echo "$MODES" | grep -q "bluetooth-central"; then echo "PASS background mode bluetooth-central"; else echo "FAIL UIBackgroundModes has no bluetooth-central"; fail=1; fi
+          BT=$(/usr/libexec/PlistBuddy -c "Print :NSBluetoothAlwaysUsageDescription" "$APP/Info.plist" 2>/dev/null || true)
+          if [[ -n "$BT" ]]; then echo "PASS Bluetooth usage text present"; else echo "FAIL NSBluetoothAlwaysUsageDescription missing"; fail=1; fi
+          ASK=$(/usr/libexec/PlistBuddy -c "Print :NSAccessorySetupBluetoothServices" "$APP/Info.plist" 2>/dev/null || true)
+          if echo "$ASK" | grep -q "9B040000-6B3E-4A95-9B1B-11C753AAA5FB"; then echo "PASS AccessorySetupKit lists the puck service"; else echo "FAIL NSAccessorySetupBluetoothServices missing the puck service"; fail=1; fi
+
+          EXT="$APP/PlugIns/ActivityMonitorExtension.appex"
+          if [[ -d "$EXT" ]]; then
+            echo "PASS extension embedded: PlugIns/ActivityMonitorExtension.appex"
+            EXT_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$EXT/Info.plist" 2>/dev/null || true)
+            EXT_POINT=$(/usr/libexec/PlistBuddy -c "Print :NSExtension:NSExtensionPointIdentifier" "$EXT/Info.plist" 2>/dev/null || true)
+            EXT_GROUP=$(/usr/libexec/PlistBuddy -c "Print :SageAppGroup" "$EXT/Info.plist" 2>/dev/null || true)
+            EXT_VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$EXT/Info.plist" 2>/dev/null || true)
+            APP_VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist" 2>/dev/null || true)
+            if [[ "$EXT_ID" == "$BUNDLE.ActivityMonitorExtension" ]]; then echo "PASS extension bundle ID = $EXT_ID"; else echo "FAIL extension bundle ID is '$EXT_ID'"; fail=1; fi
+            if [[ "$EXT_POINT" == "com.apple.deviceactivity.monitor-extension" ]]; then echo "PASS extension point = $EXT_POINT"; else echo "FAIL extension point is '$EXT_POINT'"; fail=1; fi
+            if [[ "$EXT_GROUP" == "$GROUP" ]]; then echo "PASS extension App Group = $EXT_GROUP"; else echo "FAIL extension App Group is '$EXT_GROUP'"; fail=1; fi
+            if [[ -n "$EXT_VER" && "$EXT_VER" == "$APP_VER" ]]; then echo "PASS extension version = app version ($APP_VER)"; else echo "FAIL extension version '$EXT_VER' != app '$APP_VER'"; fail=1; fi
+          else
+            echo "FAIL extension not embedded (no PlugIns/ActivityMonitorExtension.appex)"; fail=1
+          fi
 
           SETTINGS=$(xcodebuild -showBuildSettings -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release 2>/dev/null)
           ENT=$(echo "$SETTINGS" | awk -F' = ' '/^ *CODE_SIGN_ENTITLEMENTS = /{print $2; exit}')

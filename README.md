@@ -43,35 +43,6 @@ Sage-IOS
 │   │   └──wrapper
 │   │   │   ├──gradle-wrapper.jar
 │   │   │   └──gradle-wrapper.properties
-│   ├──.gradle
-│   │   ├──9.3.1
-│   │   │   ├──checksums
-│   │   │   │   ├──checksums.lock
-│   │   │   │   ├──md5-checksums.bin
-│   │   │   │   └──sha1-checksums.bin
-│   │   │   ├──executionHistory
-│   │   │   │   ├──executionHistory.bin
-│   │   │   │   └──executionHistory.lock
-│   │   │   ├──expanded
-│   │   │   ├──fileChanges
-│   │   │   │   └──last-build.bin
-│   │   │   ├──fileHashes
-│   │   │   │   ├──fileHashes.bin
-│   │   │   │   ├──fileHashes.lock
-│   │   │   │   └──resourceHashesCache.bin
-│   │   │   ├──vcsMetadata
-│   │   │   └──gc.properties
-│   │   ├──buildOutputCleanup
-│   │   │   ├──buildOutputCleanup.lock
-│   │   │   ├──cache.properties
-│   │   │   └──outputFiles.bin
-│   │   ├──noVersion
-│   │   │   └──buildLogic.lock
-│   │   ├──vcs-1
-│   │   │   └──gc.properties
-│   │   └──file-system.probe
-│   ├──.kotlin
-│   │   └──sessions
 │   ├──build.gradle.kts
 │   ├──gradle.properties
 │   ├──gradlew
@@ -97,7 +68,8 @@ Sage-IOS
 │   │   ├──Debug.xcconfig
 │   │   ├──flutter_export_environment.sh
 │   │   ├──Generated.xcconfig
-│   │   └──Release.xcconfig
+│   │   ├──Release.xcconfig
+│   │   └──SageIdentity.xcconfig
 │   ├──Runner
 │   │   ├──Assets.xcassets
 │   │   │   ├──AppIcon.appiconset
@@ -156,6 +128,7 @@ Sage-IOS
 │   │   ├──GeneratedPluginRegistrant.m
 │   │   ├──Info.plist
 │   │   ├──Runner-Bridging-Header.h
+│   │   ├──Runner.entitlements
 │   │   └──SceneDelegate.swift
 │   ├──Runner.xcodeproj
 │   │   ├──project.xcworkspace
@@ -186,6 +159,8 @@ Sage-IOS
 │   │   ├──SelectionStoreTests.swift
 │   │   ├──ShieldCopyTests.swift
 │   │   └──StrictInputTests.swift
+│   ├──Podfile
+│   ├──Podfile.lock
 │   └──.gitignore
 ├──lib
 │   ├──assets
@@ -274,11 +249,10 @@ Sage-IOS
 │   │   ├──onboarding
 │   │   │   ├──controller
 │   │   │   │   └──onboarding_controller.dart
-│   │   │   ├──screens
+│   │   │   └──screens
 │   │   │   │   ├──onboarding_screen.dart
 │   │   │   │   ├──onboarding_setup_steps.dart
 │   │   │   │   └──splash_screen.dart
-│   │   │   └──widgets
 │   │   ├──settings
 │   │   │   └──screens
 │   │   │   │   └──settings_screen.dart
@@ -290,9 +264,8 @@ Sage-IOS
 │   │   ├──constants
 │   │   │   ├──sage_constants.dart
 │   │   │   └──sage_theme.dart
-│   │   ├──helpers
+│   │   └──helpers
 │   │   │   └──helpers.dart
-│   │   └──widgets
 │   ├──app.dart
 │   ├──main.dart
 │   └──navigation_menus.dart
@@ -368,6 +341,11 @@ Sage-IOS
 │   └──native
 │   │   ├──rules_test.dart
 │   │   └──screentime_channel_test.dart
+├──tools
+│   ├──ci
+│   │   └──add_native_files.rb
+│   ├──apply_windows_fixes.ps1
+│   └──check_before_push.ps1
 ├──web
 │   ├──icons
 │   │   ├──Icon-192.png
@@ -401,10 +379,13 @@ Sage-IOS
 │   │   └──win32_window.h
 │   ├──CMakeLists.txt
 │   └──.gitignore
+├──.github
+│   └──workflows
+│   │   └──ios_check.yml
 ├──analysis_options.yaml
 ├──pubspec.lock
 ├──pubspec.yaml
 ├──README.md
 ├──.gitignore
 └──.metadata
-``` 
+```

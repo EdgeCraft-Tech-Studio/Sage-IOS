@@ -39,6 +39,16 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAccessorySetupKitSupports</key>
+	<array>
+		<string>Bluetooth</string>
+	</array>
+	<key>NSAccessorySetupBluetoothServices</key>
+	<array>
+		<string>9B040000-6B3E-4A95-9B1B-11C753AAA5FB</string>
+	</array>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>SAGE connects to your SAGE puck so it can buzz when you reach your screen time limit.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Sage plays audio guidance and does not record you. This permission is only needed by the audio library the app uses.</string>
 	<key>SageAppGroup</key>
@@ -64,6 +74,10 @@
 			</array>
 		</dict>
 	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>bluetooth-central</string>
+	</array>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

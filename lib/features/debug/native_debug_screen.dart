@@ -11,6 +11,7 @@ import 'package:sage/core/native/native_models.dart';
 import 'package:sage/core/native/puck_channel.dart';
 import 'package:sage/core/native/screentime_channel.dart';
 import 'package:sage/data/repositories/native_screentime_repository.dart';
+import 'package:sage/features/debug/buzz_demo_screen.dart';
 import 'package:sage/utils/constants/sage_constants.dart';
 import 'package:sage/utils/constants/sage_theme.dart';
 
@@ -195,6 +196,8 @@ class _NativeDebugScreenState extends State<NativeDebugScreen> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
+                      _button('PUCK BUZZ DEMO',
+                          () => Get.to(() => const BuzzDemoScreen())),
                       _button(
                           'Ping',
                           () => _run('ping', () async {

@@ -6,10 +6,12 @@
 SAGE_BUNDLE_BASE = co.sageband.app
 SAGE_APP_GROUP_ID = group.$(SAGE_BUNDLE_BASE)
 
-// Future extension bundle IDs (Task 4). Not used yet.
-SAGE_BUNDLE_ID_MONITOR = $(SAGE_BUNDLE_BASE).monitor
-SAGE_BUNDLE_ID_SHIELDCONFIG = $(SAGE_BUNDLE_BASE).shieldconfig
-SAGE_BUNDLE_ID_SHIELDACTION = $(SAGE_BUNDLE_BASE).shieldaction
+// Extension bundle IDs, exactly as registered in the Apple Developer portal.
+// MONITOR is used now (ActivityMonitorExtension target). The others come in later steps.
+// REPORT is not registered in the portal yet.
+SAGE_BUNDLE_ID_MONITOR = $(SAGE_BUNDLE_BASE).ActivityMonitorExtension
+SAGE_BUNDLE_ID_SHIELDCONFIG = $(SAGE_BUNDLE_BASE).ShieldConfiguration
+SAGE_BUNDLE_ID_SHIELDACTION = $(SAGE_BUNDLE_BASE).ShieldAction
 SAGE_BUNDLE_ID_REPORT = $(SAGE_BUNDLE_BASE).report
 
 // Runner only (these xcconfig files are the Runner target's base configuration).

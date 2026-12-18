@@ -1,0 +1,7 @@
+// Base settings of the ActivityMonitorExtension target (set by tools/ci/add_native_files.rb).
+// Generated.xcconfig gives FLUTTER_BUILD_NAME / FLUTTER_BUILD_NUMBER, so the extension's version always
+// equals the app's version (App Store Connect requires that). It exists after `flutter pub get`.
+// SageIdentity.xcconfig gives SAGE_APP_GROUP_ID for the extension's Info.plist.
+// The target's own settings (bundle ID, entitlements) override anything from these files.
+#include? "../Flutter/Generated.xcconfig"
+#include "../Flutter/SageIdentity.xcconfig"
