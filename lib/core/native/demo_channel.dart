@@ -17,6 +17,7 @@ class DemoChannel {
   static const String connectPuckMethod = 'connectPuck';
   static const String forgetPuckMethod = 'forgetPuck';
   static const String testBuzzMethod = 'testBuzz';
+  static const String stopPuckMethod = 'stopPuck';
 
   /// Same range as Swift DemoSignal.minMinutes / maxMinutes.
   static const int minMinutes = 1;
@@ -62,6 +63,12 @@ class DemoChannel {
   /// "sent" or "not connected".
   Future<String> testBuzz() async =>
       (await invokeNative(_channel, testBuzzMethod, timeout: _short))
+          ?.toString() ??
+      'no answer';
+
+  /// Sends Stop alert (02): the puck ends the alert or breathing and goes back to Idle.
+  Future<String> stopPuck() async =>
+      (await invokeNative(_channel, stopPuckMethod, timeout: _short))
           ?.toString() ??
       'no answer';
 

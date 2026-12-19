@@ -37,6 +37,45 @@ enum PuckGatt {
         [Opcode.stopAlert.rawValue]
     }
 
+    /// 0x07 Sync time: opcode + Unix seconds u32 little-endian. The app sends it on every connection.
+    static func syncTime(unixSeconds: UInt32) -> [UInt8] {
+        [Opcode.syncTime.rawValue,
+         UInt8(truncatingIfNeeded: unixSeconds),
+         UInt8(truncatingIfNeeded: unixSeconds >> 8),
+         UInt8(truncatingIfNeeded: unixSeconds >> 16),
+         UInt8(truncatingIfNeeded: unixSeconds >> 24)]
+    }
+
+    /// 0x07 for a Date. Dates before 1970 or after 2106 are clamped into the u32 range.
+    static func syncTime(date: Date) -> [UInt8] {
+        let seconds = date.timeIntervalSince1970
+        let clamped = max(0, min(seconds, Double(UInt32.max)))
+        return syncTime(unixSeconds: UInt32(clamped))
+    }
+
+    /// State byte 0 (ritual state).
+    enum Mode: UInt8 {
+        case idle = 0
+        case alerting = 1
+        case breathing = 2
+        case waitingToBePutBack = 3
+        case finding = 4
+    }
+
+    /// Event code 0x01: the puck confirms the alert started.
+    static let eventAlertStarted: UInt8 = 0x01
+
+    static func modeName(_ raw: UInt8) -> String {
+        switch Mode(rawValue: raw) {
+        case .idle: return "idle"
+        case .alerting: return "alerting"
+        case .breathing: return "breathing"
+        case .waitingToBePutBack: return "waiting to be put back"
+        case .finding: return "finding"
+        case nil: return String(format: "0x%02X", raw)
+        }
+    }
+
     /// Event codes the demo shows by name. Unknown codes are shown as hex.
     static func eventName(_ code: UInt8) -> String {
         switch code {
@@ -59,6 +98,8 @@ enum PuckGatt {
     struct State: Equatable {
         let ritualState: UInt8
         let onPhone: Bool
+        /// Flags bit 3: the puck has received Sync time (0x07) since it booted.
+        let timeSynced: Bool
         let batteryPercent: UInt8
         let batteryMillivolts: UInt16
         let secondsLeft: UInt16
@@ -68,6 +109,7 @@ enum PuckGatt {
             guard bytes.count >= 7 else { return nil }
             ritualState = bytes[0]
             onPhone = (bytes[1] & 0x01) != 0
+            timeSynced = (bytes[1] & 0x08) != 0
             batteryPercent = min(bytes[2], 100)
             batteryMillivolts = UInt16(bytes[3]) | (UInt16(bytes[4]) << 8)
             secondsLeft = UInt16(bytes[5]) | (UInt16(bytes[6]) << 8)

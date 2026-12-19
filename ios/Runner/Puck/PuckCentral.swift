@@ -13,8 +13,15 @@ import UIKit
 /// How the background buzz works (no private API):
 ///   - Info.plist has UIBackgroundModes = bluetooth-central, so iOS keeps the connection while SAGE is
 ///     suspended and wakes SAGE for a few seconds whenever the puck sends a notification.
-///   - The puck notifies the State characteristic every ~5 s (heartbeat). Each wake-up runs checkSignal():
-///     if the DeviceActivity extension wrote "limit reached", SAGE writes Start alert (01 00 00).
+///   - SAGE subscribes to State (9B040003). The puck notifies it every ~5 s while connected (heartbeat).
+///     Each wake-up runs checkSignal(): if the DeviceActivity extension wrote "limit reached",
+///     SAGE writes Start alert (01 00 00).
+///   - The buzz is marked done ONLY when the puck confirms it: Event 0x01 (alert started) or
+///     State mode = Alerting. A successful write alone is not proof (the puck may reject it, e.g. when busy).
+///     No confirmation within 15 s -> the next heartbeat tries again.
+///   - If the puck is busy (breathing, waiting to be put back, finding), SAGE waits and buzzes as soon as
+///     a heartbeat shows Idle. If it is already alerting, that alert counts as the buzz.
+///   - On every connection SAGE sends Sync time (07 + Unix seconds), as the GATT spec asks.
 ///   - State restoration (restore identifier) lets iOS relaunch SAGE for Bluetooth events after iOS itself
 ///     ended it in the background (and, on iOS 26+ with AccessorySetupKit, after a swipe too).
 ///
@@ -26,6 +33,9 @@ final class PuckCentral: NSObject {
     static let restoreIdentifier = "co.sageband.app.central"
     /// The paired puck's iOS identifier (a random per-phone UUID). Runner-only standard defaults.
     private static let savedKey = "puck.peripheral.v1"
+
+    /// How long SAGE waits for the puck to confirm a Start alert before trying again.
+    private static let confirmTimeout: TimeInterval = 15
 
     private let serviceUUID = CBUUID(string: PuckGatt.serviceUUID)
     private let commandUUID = CBUUID(string: PuckGatt.commandUUID)
@@ -41,18 +51,27 @@ final class PuckCentral: NSObject {
     private var showPickerWhenActive = false
     private(set) var pairingWord = "not started"
 
+    /// What each Command write was, in the order they were sent (CoreBluetooth answers in order).
+    private enum WriteKind {
+        case timeSync
+        case limitAlert
+        case manualAlert
+        case stop
+    }
+    private var writeQueue: [WriteKind] = []
+
+    /// A limit alert that was written and is waiting for the puck's confirmation.
+    private var pendingAlert: (signal: Date, deadline: Date)?
+    private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+
     // Shown on the demo screen.
     private(set) var lastHeartbeat: Date?
     private(set) var lastState: PuckGatt.State?
     private(set) var lastEventCode: UInt8?
-    private(set) var lastWriteOK: Date?
+    private(set) var lastAlertStarted: Date?
+    private(set) var lastTimeSync: Date?
     private(set) var lastWriteFailed: Date?
-    private(set) var buzzCount = 0
-
-    /// The signal date being delivered right now (set while a write is in flight).
-    private var inFlightSignal: Date?
-    private var inFlightManual = false
-    private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
+    private(set) var alertsStarted = 0
 
     private override init() {
         super.init()
@@ -95,14 +114,13 @@ final class PuckCentral: NSObject {
         }
     }
 
-    /// Disconnects, removes the puck from AccessorySetupKit (it disappears from SAGE's accessories in
-    /// iOS Settings) and forgets it.
+    /// Disconnects, removes the puck from AccessorySetupKit and forgets it.
     func forget() {
         if let peripheral = peripheral {
             central?.cancelPeripheralConnection(peripheral)
         }
+        resetConnectionState()
         peripheral = nil
-        command = nil
         UserDefaults.standard.removeObject(forKey: PuckCentral.savedKey)
         for accessory in session.accessories {
             session.removeAccessory(accessory) { _ in }
@@ -110,14 +128,15 @@ final class PuckCentral: NSObject {
         pairingWord = "forgotten"
     }
 
-    /// Sends Start alert now (the "Test buzz" button). The first write also creates the Bluetooth bond:
-    /// iOS shows the pairing prompt. Do this once with the app open, before the background test.
+    /// "Test buzz": sends Start alert now. Does not touch the limit signal.
     func buzzNow() -> String {
-        guard let peripheral = peripheral, peripheral.state == .connected, let command = command else {
-            return "not connected"
-        }
-        inFlightManual = true
-        peripheral.writeValue(Data(PuckGatt.startAlert()), for: command, type: .withResponse)
+        guard write(PuckGatt.startAlert(), kind: .manualAlert) else { return "not connected" }
+        return "sent (watch: last puck event = alert started)"
+    }
+
+    /// "Stop puck": sends Stop alert (02). The puck ends the alert or breathing and goes back to Idle.
+    func stopNow() -> String {
+        guard write(PuckGatt.stopAlert(), kind: .stop) else { return "not connected" }
         return "sent"
     }
 
@@ -128,15 +147,19 @@ final class PuckCentral: NSObject {
             "saved": PuckCentral.hasSavedPuck,
             "pairing": pairingWord,
             "connected": peripheral?.state == .connected,
-            "ready": command != nil && peripheral?.state == .connected,
-            "buzzCount": buzzCount,
+            "ready": isReady,
+            "alertsStarted": alertsStarted,
+            "waitingForConfirm": pendingAlert != nil,
         ]
         map["lastHeartbeatMs"] = ms(lastHeartbeat)
-        map["lastWriteOkMs"] = ms(lastWriteOK)
+        map["lastAlertStartedMs"] = ms(lastAlertStarted)
+        map["lastTimeSyncMs"] = ms(lastTimeSync)
         map["lastWriteFailedMs"] = ms(lastWriteFailed)
         if let state = lastState {
+            map["mode"] = PuckGatt.modeName(state.ritualState)
             map["battery"] = Int(state.batteryPercent)
             map["onPhone"] = state.onPhone
+            map["timeSynced"] = state.timeSynced
         }
         if let code = lastEventCode {
             map["lastEvent"] = PuckGatt.eventName(code)
@@ -148,20 +171,72 @@ final class PuckCentral: NSObject {
 
     /// Runs on every wake-up (heartbeat, event, connect, app becomes active).
     func checkSignal() {
-        guard inFlightSignal == nil,
-              let signal = try? DemoSignal.appGroup(),
-              let reached = signal.pending() else { return }
-        guard let peripheral = peripheral, peripheral.state == .connected, let command = command else {
-            return // not connected: the next heartbeat after reconnecting tries again
+        guard let store = try? DemoSignal.appGroup(), let reached = store.pending() else {
+            if pendingAlert != nil {
+                pendingAlert = nil
+                endBackgroundTask()
+            }
+            return
         }
+
+        if let pending = pendingAlert {
+            if pending.signal == reached, Date() < pending.deadline { return } // still waiting for the puck
+            pendingAlert = nil // no confirmation in time (or a newer signal): try again
+        }
+
+        guard isReady else { return } // not connected: tried again after reconnecting
+
+        if let state = lastState, state.ritualState != PuckGatt.Mode.idle.rawValue {
+            if state.ritualState == PuckGatt.Mode.alerting.rawValue {
+                // The puck is already buzzing (for example from Test buzz): that is the buzz.
+                store.markHandled(reached)
+            }
+            // Breathing, waiting to be put back or finding: the puck would reject 01 00 00.
+            // Wait; the next heartbeat that shows Idle sends it.
+            return
+        }
+
         beginBackgroundTask()
-        inFlightSignal = reached
-        peripheral.writeValue(Data(PuckGatt.startAlert()), for: command, type: .withResponse)
+        pendingAlert = (reached, Date().addingTimeInterval(PuckCentral.confirmTimeout))
+        if !write(PuckGatt.startAlert(), kind: .limitAlert) {
+            pendingAlert = nil
+            endBackgroundTask()
+        }
+    }
+
+    /// The puck confirmed an alert (Event 0x01 or State = Alerting).
+    private func alertConfirmed() {
+        if let pending = pendingAlert, let store = try? DemoSignal.appGroup() {
+            store.markHandled(pending.signal)
+        }
+        pendingAlert = nil
+        endBackgroundTask()
     }
 
     @objc private func appBecameActive() {
         if central == nil, PuckCentral.hasSavedPuck { start() }
         checkSignal()
+    }
+
+    // MARK: - Writing
+
+    private var isReady: Bool {
+        peripheral?.state == .connected && command != nil
+    }
+
+    /// Queues one Command write (with response). False when not connected.
+    @discardableResult
+    private func write(_ bytes: [UInt8], kind: WriteKind) -> Bool {
+        guard let peripheral = peripheral, peripheral.state == .connected, let command = command else {
+            return false
+        }
+        writeQueue.append(kind)
+        peripheral.writeValue(Data(bytes), for: command, type: .withResponse)
+        return true
+    }
+
+    private func sendTimeSync() {
+        write(PuckGatt.syncTime(date: Date()), kind: .timeSync)
     }
 
     // MARK: - AccessorySetupKit
@@ -210,8 +285,8 @@ final class PuckCentral: NSObject {
             pairingWord = "removed"
             if event.accessory?.bluetoothIdentifier == PuckCentral.savedIdentifier {
                 if let peripheral = peripheral { central?.cancelPeripheralConnection(peripheral) }
+                resetConnectionState()
                 peripheral = nil
-                command = nil
                 UserDefaults.standard.removeObject(forKey: PuckCentral.savedKey)
             }
         case .pickerDidDismiss:
@@ -233,7 +308,7 @@ final class PuckCentral: NSObject {
         use(known)
     }
 
-    /// Adopts a peripheral, saves it, and connects. A pending connect never times out, so iOS
+    /// Adopts a peripheral and connects. A pending connect never times out, so iOS
     /// reconnects by itself whenever the puck comes back in range, even in the background.
     private func use(_ found: CBPeripheral) {
         peripheral = found
@@ -247,6 +322,15 @@ final class PuckCentral: NSObject {
         default:
             central?.connect(found, options: nil)
         }
+    }
+
+    /// Forgets everything that belongs to one connection. The limit signal itself stays in the App Group,
+    /// so a buzz that was not confirmed is sent again after reconnecting.
+    private func resetConnectionState() {
+        command = nil
+        writeQueue.removeAll()
+        pendingAlert = nil
+        endBackgroundTask()
     }
 
     private func beginBackgroundTask() {
@@ -296,7 +380,7 @@ extension PuckCentral: CBCentralManagerDelegate {
 
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
         guard central.state == .poweredOn else {
-            command = nil
+            resetConnectionState()
             return
         }
         if let peripheral = peripheral {
@@ -311,17 +395,14 @@ extension PuckCentral: CBCentralManagerDelegate {
     }
 
     func centralManager(_ central: CBCentralManager, didFailToConnect failed: CBPeripheral, error: Error?) {
-        command = nil
+        resetConnectionState()
         if failed.identifier == PuckCentral.savedIdentifier {
             central.connect(failed, options: nil)
         }
     }
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral lost: CBPeripheral, error: Error?) {
-        command = nil
-        inFlightSignal = nil
-        inFlightManual = false
-        endBackgroundTask()
+        resetConnectionState()
         // Still our puck (not forgotten): wait for it to come back. No timeout, works in the background.
         if lost.identifier == PuckCentral.savedIdentifier {
             central.connect(lost, options: nil)
@@ -344,13 +425,16 @@ extension PuckCentral: CBPeripheralDelegate {
             case commandUUID:
                 command = characteristic
             case stateUUID:
-                peripheral.setNotifyValue(true, for: characteristic) // the heartbeat
+                peripheral.setNotifyValue(true, for: characteristic) // the heartbeat starts after this
                 peripheral.readValue(for: characteristic)
             case eventUUID:
                 peripheral.setNotifyValue(true, for: characteristic)
             default:
                 break
             }
+        }
+        if command != nil {
+            sendTimeSync() // the spec: Sync time on every connection
         }
         checkSignal()
     }
@@ -360,27 +444,40 @@ extension PuckCentral: CBPeripheralDelegate {
         let bytes = [UInt8](data)
         if characteristic.uuid == stateUUID {
             lastHeartbeat = Date()
-            if let state = PuckGatt.State(bytes: bytes) { lastState = state }
+            if let state = PuckGatt.State(bytes: bytes) {
+                lastState = state
+                if state.ritualState == PuckGatt.Mode.alerting.rawValue, pendingAlert != nil {
+                    alertConfirmed()
+                }
+            }
         } else if characteristic.uuid == eventUUID {
-            if let event = PuckGatt.Event(bytes: bytes) { lastEventCode = event.code }
+            if let event = PuckGatt.Event(bytes: bytes) {
+                lastEventCode = event.code
+                if event.code == PuckGatt.eventAlertStarted {
+                    lastAlertStarted = Date()
+                    alertsStarted += 1
+                    alertConfirmed()
+                }
+            }
         }
         checkSignal()
     }
 
     func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: Error?) {
         guard characteristic.uuid == commandUUID else { return }
-        let signal = inFlightSignal
-        inFlightSignal = nil
-        inFlightManual = false
-        if error == nil {
-            lastWriteOK = Date()
-            buzzCount += 1
-            if let signal = signal, let store = try? DemoSignal.appGroup() {
-                store.markHandled(signal)
+        let kind = writeQueue.isEmpty ? nil : writeQueue.removeFirst()
+        if error != nil {
+            lastWriteFailed = Date()
+            if case .limitAlert? = kind {
+                pendingAlert = nil // not delivered: the next heartbeat (~5 s) tries again
+                endBackgroundTask()
             }
-        } else {
-            lastWriteFailed = Date() // not marked handled: the next heartbeat (~5 s) tries again
+            return
         }
-        endBackgroundTask()
+        if case .timeSync? = kind {
+            lastTimeSync = Date()
+        }
+        // .limitAlert: written, but NOT done yet. Done only when the puck confirms (Event 0x01 / Alerting).
+        // The Event notification can even arrive before this write response; alertConfirmed() handles both.
     }
 }

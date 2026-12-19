@@ -111,8 +111,10 @@ class _BuzzDemoScreenState extends State<BuzzDemoScreen> {
       'Demo: ${yes(s['monitoring']) ? 'RUNNING, limit ${s['minutes']} min' : 'off'}',
       'Limit reached: ${_time(s['reachedAtMs'])}   Buzz for it: ${_time(s['handledAtMs'])}',
       'Bluetooth: ${puck['bluetooth'] ?? '-'}   puck ${yes(puck['ready']) ? 'READY' : yes(puck['connected']) ? 'connected' : 'not connected'}   pairing: ${puck['pairing'] ?? '-'}',
-      'Heartbeat: ${_ago(puck['lastHeartbeatMs'])}   battery: ${puck['battery'] ?? '-'}%   on phone: ${puck['onPhone'] ?? '-'}',
-      'Last puck event: ${puck['lastEvent'] ?? '-'}   buzzes sent: ${puck['buzzCount'] ?? 0}',
+      'Puck mode: ${puck['mode'] ?? '-'}${puck['mode'] != null && puck['mode'] != 'idle' ? '  (press "Stop puck" before Start demo)' : ''}',
+      'Heartbeat: ${_ago(puck['lastHeartbeatMs'])}   battery: ${puck['battery'] ?? '-'}%   on phone: ${puck['onPhone'] ?? '-'}   clock synced: ${puck['timeSynced'] ?? '-'}',
+      'Last puck event: ${puck['lastEvent'] ?? '-'}   alerts started: ${puck['alertsStarted'] ?? 0}'
+          '${yes(puck['waitingForConfirm']) ? '   waiting for puck to confirm...' : ''}',
     ];
   }
 
@@ -170,7 +172,8 @@ class _BuzzDemoScreenState extends State<BuzzDemoScreen> {
                   await d.connectPuck();
                   return 'tap the SAGE Puck card, then watch "puck READY" above';
                 })),
-            _step('4', 'Test buzz (accept the pairing prompt)', () => _run('Test buzz', (d) => d.testBuzz())),
+            _step('4', 'Test buzz (if iOS asks to pair, tap Pair)', () => _run('Test buzz', (d) => d.testBuzz())),
+            _step('4b', 'Stop puck (back to idle)', () => _run('Stop puck', (d) => d.stopPuck())),
             _step('5', 'Pick apps (choose TikTok)', () => _run('Pick apps', (d) async {
                   final r = await d.pickApps();
                   return r == null ? 'cancelled' : '${r['apps']} apps, ${r['categories']} categories';
@@ -197,10 +200,11 @@ class _BuzzDemoScreenState extends State<BuzzDemoScreen> {
                 })),
             const SizedBox(height: 4),
             _box(Text(
-              'For the video: after step 7 go to the Home Screen. On iOS 18 do NOT swipe SAGE away; '
-              'on iOS 26 a swipe is OK (puck paired with the Apple card). '
-              'open TikTok and scroll. Lock the phone if you like. After the limit, a SAGE '
-              'notification appears and the puck buzzes. Press Start again to repeat.',
+              'For the video: before step 7, "Puck mode" must say idle (else press 4b). '
+              'After step 7 press Home (on iOS 18 do NOT swipe SAGE away; on iOS 26 a swipe is OK), '
+              'open TikTok and keep scrolling with the phone unlocked: Screen Time only counts while '
+              'TikTok is on screen. After the limit a SAGE notification appears and the puck buzzes '
+              'within about 5 s. To repeat: 4b Stop puck, then 7 Start demo again.',
               style: TextStyle(color: T.sub, fontSize: 12, height: 1.4),
             )),
             const SizedBox(height: 12),

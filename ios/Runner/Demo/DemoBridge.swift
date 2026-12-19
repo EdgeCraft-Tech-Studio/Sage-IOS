@@ -21,6 +21,7 @@ final class DemoBridge {
         static let connectPuck = "connectPuck"
         static let forgetPuck = "forgetPuck"
         static let testBuzz = "testBuzz"
+        static let stopPuck = "stopPuck"
     }
 
     private let channel: FlutterMethodChannel
@@ -103,6 +104,9 @@ final class DemoBridge {
 
         case Method.testBuzz:
             reply.success(PuckCentral.shared.buzzNow())
+
+        case Method.stopPuck:
+            reply.success(PuckCentral.shared.stopNow())
 
         default:
             reply.methodNotImplemented()
