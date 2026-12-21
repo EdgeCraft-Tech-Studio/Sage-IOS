@@ -386,6 +386,6 @@ Sage-IOS
 ├──pubspec.lock
 ├──pubspec.yaml 
 ├──README.md
-├──.gitignore
+├──.gitignore 
 └──.metadata
 ```
