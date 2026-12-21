@@ -25,10 +25,13 @@ enum BridgeContract {
         static let getRules = "getRules"
         static let readEvents = "readEvents"
         static let getRoughUsage = "getRoughUsage"
+        // Step 3: app selection (SelectionBridge). Dart receives labels and counts, never tokens.
+        static let presentActivityPicker = "presentActivityPicker"
+        static let getSelectionSummary = "getSelectionSummary"
+        static let clearSelection = "clearSelection"
 
         /// Part of the contract but not built yet: must answer E_NOT_IMPLEMENTED.
         static let planned: Set<String> = [
-            "presentActivityPicker", "getSelectionSummary", "clearSelection",
             "startMonitoring", "stopMonitoring", "applyShield", "clearShield",
             "requestNotificationPermission", "reconcile",
         ]

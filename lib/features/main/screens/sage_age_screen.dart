@@ -132,12 +132,15 @@ class _SageAgeScreenState extends State<SageAgeScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(years,
-                        style:
-                            ts(90, w: FontWeight.w800, c: T.gold, lh: 94, sh: [
-                          const Shadow(
-                              color: Color.fromRGBO(199, 162, 78, 0.55),
-                              blurRadius: 22)
-                        ])),
+                        style: ts(90,
+                            w: FontWeight.w800,
+                            c: T.gold,
+                            lh: 94,
+                            sh: [
+                              const Shadow(
+                                  color: Color.fromRGBO(199, 162, 78, 0.55),
+                                  blurRadius: 22)
+                            ])),
                     const SizedBox(height: 2),
                     Text('YEARS',
                         style: ts(16, w: FontWeight.w700, c: kCream, ls: 1)),

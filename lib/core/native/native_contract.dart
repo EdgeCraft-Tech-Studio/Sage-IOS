@@ -33,11 +33,13 @@ class ScreenTimeMethods {
   static const String readEvents = 'readEvents';
   static const String getRoughUsage = 'getRoughUsage';
 
+  // Step 3: app selection. Native returns labels and counts only, never tokens.
+  static const String presentActivityPicker = 'presentActivityPicker';
+  static const String getSelectionSummary = 'getSelectionSummary';
+  static const String clearSelection = 'clearSelection';
+
   /// Part of the contract but not built yet: the bridge must answer E_NOT_IMPLEMENTED.
   static const List<String> planned = <String>[
-    'presentActivityPicker',
-    'getSelectionSummary',
-    'clearSelection',
     'startMonitoring',
     'stopMonitoring',
     'applyShield',

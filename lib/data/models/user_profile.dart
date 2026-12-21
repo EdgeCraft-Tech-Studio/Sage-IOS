@@ -8,6 +8,7 @@ class UserProfile {
     this.puck = 'Sage',
     this.workApps = const [],
     this.struggleApps = const [],
+    this.appLabels = const [],
     this.redLight = false,
     this.notif = true,
     this.paid = true,
@@ -21,7 +22,10 @@ class UserProfile {
   final double limitHours;
   final bool perm, redLight, notif, paid, puckConnected;
   final String puck;
-  final List<String> workApps, struggleApps;
+
+  /// workApps: legacy (old onboarding), no longer asked. struggleApps: names of the starred apps.
+  /// appLabels: names the user gave to the apps they picked in Apple's picker (never app identities).
+  final List<String> workApps, struggleApps, appLabels;
   final int streak;
 
   UserProfile copyWith({
@@ -33,6 +37,7 @@ class UserProfile {
     String? puck,
     List<String>? workApps,
     List<String>? struggleApps,
+    List<String>? appLabels,
     bool? redLight,
     bool? notif,
     bool? paid,
@@ -48,6 +53,7 @@ class UserProfile {
         puck: puck ?? this.puck,
         workApps: workApps ?? this.workApps,
         struggleApps: struggleApps ?? this.struggleApps,
+        appLabels: appLabels ?? this.appLabels,
         redLight: redLight ?? this.redLight,
         notif: notif ?? this.notif,
         paid: paid ?? this.paid,
@@ -64,6 +70,7 @@ class UserProfile {
         'puck': puck,
         'workApps': workApps,
         'struggleApps': struggleApps,
+        'appLabels': appLabels,
         'redLight': redLight,
         'notif': notif,
         'paid': paid,
@@ -78,9 +85,9 @@ class UserProfile {
         limitHours: (j['limitHours'] as num?)?.toDouble() ?? 2,
         perm: (j['perm'] as bool?) ?? false,
         puck: (j['puck'] as String?) ?? 'Sage',
-        workApps: List<String>.from((j['workApps'] as List?) ?? const []),
-        struggleApps:
-            List<String>.from((j['struggleApps'] as List?) ?? const []),
+        workApps: _strings(j['workApps']),
+        struggleApps: _strings(j['struggleApps']),
+        appLabels: _strings(j['appLabels']),
         redLight: (j['redLight'] as bool?) ?? false,
         notif: (j['notif'] as bool?) ?? true,
         paid: (j['paid'] as bool?) ?? true,
@@ -88,6 +95,15 @@ class UserProfile {
         streak: (j['streak'] as num?)?.toInt() ?? 12,
       );
 }
+
+/// A list of strings from stored JSON. Anything that is not a string is skipped, so an old or damaged
+/// saved profile can never crash the app on start.
+List<String> _strings(Object? raw) => raw is List
+    ? [
+        for (final v in raw)
+          if (v is String) v
+      ]
+    : const <String>[];
 
 /// What is persisted locally between launches.
 class PersistedState {

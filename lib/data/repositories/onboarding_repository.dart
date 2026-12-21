@@ -1,13 +1,17 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sage/core/native/native_errors.dart';
+import 'package:sage/core/native/native_models.dart';
 import 'package:sage/data/models/user_profile.dart';
+import 'package:sage/data/repositories/native_screentime_repository.dart';
 
 abstract class OnboardingRepository {
   Future<PersistedState?> loadState();
   Future<void> saveState(PersistedState state);
   Future<void> clearState();
 
-  /// Permission screen button.
+  /// Permission screen button. True only when Screen Time access is approved.
+  /// Never throws: a refusal, a timeout or a native error all return false.
   Future<bool> requestTrackingAuthorization();
 
   /// "Connect puck" step.
@@ -15,7 +19,12 @@ abstract class OnboardingRepository {
 }
 
 class OnboardingRepositoryImpl implements OnboardingRepository {
+  OnboardingRepositoryImpl([this._screenTime]);
+
   static const _key = 'sage_state';
+
+  /// The Screen Time layer. Null or not native (Windows, Android, tests): the permission step is simulated.
+  final ScreenTimeRepository? _screenTime;
 
   @override
   Future<PersistedState?> loadState() async {
@@ -57,9 +66,21 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
 
   @override
   Future<bool> requestTrackingAuthorization() async {
-    // TODO(native): request Screen Time authorization / pair puck.
-    await Future<void>.delayed(const Duration(milliseconds: 250));
-    return true;
+    final screenTime = _screenTime;
+    if (screenTime == null || !screenTime.isNative) {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      return true;
+    }
+    try {
+      if (await screenTime.getAuthorizationStatus() ==
+          NativeAuthStatus.approved) {
+        return true;
+      }
+      return await screenTime.requestAuthorization() ==
+          NativeAuthStatus.approved;
+    } on NativeException {
+      return false;
+    }
   }
 
   @override

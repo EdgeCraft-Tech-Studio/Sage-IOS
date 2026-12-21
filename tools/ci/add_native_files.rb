@@ -1,5 +1,5 @@
 # Prepares the Xcode project for SAGE. Safe to run more than once (it never adds anything twice).
-#   1. Adds the native Swift folders (Bridge, ScreenTime, Shared, Puck, Demo) to the Runner target.
+#   1. Adds the native Swift folders (Bridge, ScreenTime, Shared, Puck, Demo, Selection) to the Runner target.
 #   2. Sets the bundle IDs from ios/Flutter/SageIdentity.xcconfig (SAGE_BUNDLE_BASE):
 #      Runner = <base>, RunnerTests = <base>.RunnerTests, extension = <base>.ActivityMonitorExtension.
 #   3. Sets the minimum iOS to 18.4 for the project and every target.
@@ -14,7 +14,7 @@ require 'fileutils'
 
 PROJECT = 'ios/Runner.xcodeproj'
 IDENTITY = 'ios/Flutter/SageIdentity.xcconfig'
-FOLDERS = %w[Bridge ScreenTime Shared Puck Demo].freeze
+FOLDERS = %w[Bridge ScreenTime Shared Puck Demo Selection].freeze
 MIN_IOS = '18.4'
 
 EXT_NAME = 'ActivityMonitorExtension'

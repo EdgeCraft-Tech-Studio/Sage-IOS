@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:sage/core/network/supabase_config.dart';
 import 'package:sage/data/repositories/auth_repository.dart';
+import 'package:sage/features/apps/app_selection_controller.dart';
 import 'package:sage/features/main/controller/main_controller.dart';
 import 'package:sage/features/main/controller/user_controller.dart';
 import 'package:sage/utils/constants/sage_constants.dart';
@@ -62,7 +63,11 @@ class AuthController extends GetxController {
     try {
       session = await _repo.restoreSession();
       // Refresh the saved setup + AI consent from the server in the background.
-      if (session != null) unawaited(_user.loadRemote());
+      if (session != null) {
+        unawaited(_user.loadRemote());
+        unawaited(
+            Get.find<AppSelectionController>().onSignedIn(session!.email));
+      }
     } catch (_) {
       session = null;
     }
@@ -92,6 +97,9 @@ class AuthController extends GetxController {
       _user.up((p) => p.copyWith(name: n));
     }
     await _user.loadRemote();
+    // Clears another account's picks on this phone, then syncs the app names with the server.
+    unawaited(
+        Get.find<AppSelectionController>().onSignedIn(session?.email ?? ''));
     Get.offAllNamed(_user.onboarded.value ? Routes.main : Routes.onboarding);
   }
 
@@ -249,6 +257,8 @@ class AuthController extends GetxController {
   Future<void> _leave({String? message}) async {
     session = null;
     _lastSignup = null;
+    // This phone's picked apps belong to the account that is leaving.
+    await Get.find<AppSelectionController>().onSignedOut();
     await _user.resetAll();
     Get.find<MainController>().reset();
     clearMessages();

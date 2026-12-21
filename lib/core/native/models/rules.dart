@@ -53,7 +53,8 @@ class RulesValidationError implements Exception {
 
 @immutable
 class RulesBedtime {
-  const RulesBedtime({required this.enabled, required this.start, required this.end});
+  const RulesBedtime(
+      {required this.enabled, required this.start, required this.end});
 
   final bool enabled;
 
@@ -63,11 +64,15 @@ class RulesBedtime {
   /// "HH:mm", 24-hour.
   final String end;
 
-  Map<String, Object> toMap() => <String, Object>{'enabled': enabled, 'start': start, 'end': end};
+  Map<String, Object> toMap() =>
+      <String, Object>{'enabled': enabled, 'start': start, 'end': end};
 
   @override
   bool operator ==(Object other) =>
-      other is RulesBedtime && other.enabled == enabled && other.start == start && other.end == end;
+      other is RulesBedtime &&
+      other.enabled == enabled &&
+      other.start == start &&
+      other.end == end;
 
   @override
   int get hashCode => Object.hash(enabled, start, end);
@@ -91,11 +96,14 @@ class Rules {
   /// NOT confirmed client requirements (see PROJECT_STATE.md, "Pending client decisions"). They are plain
   /// data, so changing them is a one-line change here and needs no native change.
   /// Sensible starting rules. [timeZone] must be a valid IANA identifier such as "Africa/Addis_Ababa".
-  factory Rules.standard({required String timeZone, int dailyLimitMinutes = 120}) => Rules(
+  factory Rules.standard(
+          {required String timeZone, int dailyLimitMinutes = 120}) =>
+      Rules(
         schema: currentSchema,
         dailyLimitMinutes: dailyLimitMinutes,
         warnPercent: 80,
-        bedtime: const RulesBedtime(enabled: false, start: '22:00', end: '06:00'),
+        bedtime:
+            const RulesBedtime(enabled: false, start: '22:00', end: '06:00'),
         graceMinutes: const <int>[5, 2],
         timeZone: timeZone,
       );
@@ -111,7 +119,12 @@ class Rules {
     final bedtimeMap = nativeStringMap(m['bedtime']);
     final graceRaw = m['graceMinutes'];
     final zone = m['timeZone'];
-    if (schema is! int || limit is! int || warn is! int || bedtimeMap == null || graceRaw is! List || zone is! String) {
+    if (schema is! int ||
+        limit is! int ||
+        warn is! int ||
+        bedtimeMap == null ||
+        graceRaw is! List ||
+        zone is! String) {
       throw malformed;
     }
     final enabled = bedtimeMap['enabled'];
@@ -147,7 +160,8 @@ class Rules {
   static const int maxTimeZoneLength = 64;
 
   /// Shape of an IANA identifier, for example UTC, Africa/Addis_Ababa, America/Argentina/Buenos_Aires.
-  static final RegExp _zoneShape = RegExp(r'^[A-Za-z][A-Za-z0-9_+\-]*(/[A-Za-z0-9_+\-]+)*$');
+  static final RegExp _zoneShape =
+      RegExp(r'^[A-Za-z][A-Za-z0-9_+\-]*(/[A-Za-z0-9_+\-]+)*$');
 
   final int schema;
   final int dailyLimitMinutes;
@@ -158,8 +172,10 @@ class Rules {
 
   /// Checks every rule, in the same order as Swift, and throws [RulesValidationError] for the first problem.
   void validate() {
-    if (schema != currentSchema) throw const RulesValidationError(RulesErrorCode.unsupportedSchema);
-    if (dailyLimitMinutes < minDailyLimitMinutes || dailyLimitMinutes > maxDailyLimitMinutes) {
+    if (schema != currentSchema)
+      throw const RulesValidationError(RulesErrorCode.unsupportedSchema);
+    if (dailyLimitMinutes < minDailyLimitMinutes ||
+        dailyLimitMinutes > maxDailyLimitMinutes) {
       throw const RulesValidationError(RulesErrorCode.dailyLimitOutOfRange);
     }
     if (warnPercent < minWarnPercent || warnPercent > maxWarnPercent) {
@@ -175,14 +191,18 @@ class Rules {
     }
     final start = minuteOfDay(bedtime.start);
     final end = minuteOfDay(bedtime.end);
-    if (start == null || end == null) throw const RulesValidationError(RulesErrorCode.invalidBedtimeTime);
-    if (start == end) throw const RulesValidationError(RulesErrorCode.bedtimeTimesEqual);
-    if (!hasValidTimeZoneShape(timeZone)) throw const RulesValidationError(RulesErrorCode.invalidTimeZone);
+    if (start == null || end == null)
+      throw const RulesValidationError(RulesErrorCode.invalidBedtimeTime);
+    if (start == end)
+      throw const RulesValidationError(RulesErrorCode.bedtimeTimesEqual);
+    if (!hasValidTimeZoneShape(timeZone))
+      throw const RulesValidationError(RulesErrorCode.invalidTimeZone);
   }
 
   /// Strict "HH:mm": exactly five characters, ASCII digits, hour 0...23, minute 0...59.
   static int? minuteOfDay(String text) {
-    if (text.length != 5 || text.codeUnitAt(2) != 0x3A) return null; // 0x3A is ":"
+    if (text.length != 5 || text.codeUnitAt(2) != 0x3A)
+      return null; // 0x3A is ":"
     int? digit(int unit) => (unit >= 0x30 && unit <= 0x39) ? unit - 0x30 : null;
     final h1 = digit(text.codeUnitAt(0));
     final h2 = digit(text.codeUnitAt(1));
@@ -198,7 +218,9 @@ class Rules {
   /// Dart cannot check the time zone database (no package is allowed), so it checks the shape only.
   /// Swift makes the authoritative check with TimeZone(identifier:).
   static bool hasValidTimeZoneShape(String value) =>
-      value.isNotEmpty && value.length <= maxTimeZoneLength && _zoneShape.hasMatch(value);
+      value.isNotEmpty &&
+      value.length <= maxTimeZoneLength &&
+      _zoneShape.hasMatch(value);
 
   /// The map sent to the native side. Call [validate] first (ScreenTimeChannel.saveRules does).
   Map<String, Object> toMap() => <String, Object>{
@@ -221,5 +243,6 @@ class Rules {
       other.timeZone == timeZone;
 
   @override
-  int get hashCode => Object.hash(schema, dailyLimitMinutes, warnPercent, bedtime, Object.hashAll(graceMinutes), timeZone);
+  int get hashCode => Object.hash(schema, dailyLimitMinutes, warnPercent,
+      bedtime, Object.hashAll(graceMinutes), timeZone);
 }

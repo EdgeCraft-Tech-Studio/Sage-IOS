@@ -224,6 +224,10 @@ final class ScreenTimeBridge {
         case let name where StorageBridge.shared.handles(name):
             StorageBridge.shared.handle(method: name, arguments: call.arguments, reply: reply)
 
+        // presentActivityPicker, getSelectionSummary, clearSelection: the apps the user picked.
+        case let name where SelectionBridge.shared.handles(name):
+            SelectionBridge.shared.handle(method: name, arguments: call.arguments, reply: reply)
+
         case let name where BridgeContract.ScreenTimeMethod.planned.contains(name):
             reply.failure(.notImplemented, method: method)
 

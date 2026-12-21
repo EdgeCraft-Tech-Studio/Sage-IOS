@@ -64,7 +64,8 @@ class _BuzzDemoScreenState extends State<BuzzDemoScreen> {
     });
   }
 
-  Future<void> _run(String label, Future<Object?> Function(DemoChannel d) job) async {
+  Future<void> _run(
+      String label, Future<Object?> Function(DemoChannel d) job) async {
     final demo = _demo;
     if (demo == null) {
       _add('$label: skipped (native is off on this build)');
@@ -92,16 +93,21 @@ class _BuzzDemoScreenState extends State<BuzzDemoScreen> {
 
   String _ago(Object? ms) {
     if (ms is! int) return 'none yet';
-    final s = DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(ms)).inSeconds;
+    final s = DateTime.now()
+        .difference(DateTime.fromMillisecondsSinceEpoch(ms))
+        .inSeconds;
     return '${s < 0 ? 0 : s}s ago';
   }
 
   List<String> _statusLines() {
     if (_demo == null) {
-      return <String>['Native is off. Use a TestFlight test build (SAGE_TEST_BUILD=true).'];
+      return <String>[
+        'Native is off. Use a TestFlight test build (SAGE_TEST_BUILD=true).'
+      ];
     }
     final s = _status;
-    final puck = s['puck'] is Map ? (s['puck'] as Map) : const <Object?, Object?>{};
+    final puck =
+        s['puck'] is Map ? (s['puck'] as Map) : const <Object?, Object?>{};
     final picked = s['picked'] is Map ? (s['picked'] as Map) : null;
     final yes = (Object? v) => v == true;
     return <String>[
@@ -152,7 +158,8 @@ class _BuzzDemoScreenState extends State<BuzzDemoScreen> {
   @override
   Widget build(BuildContext context) {
     if (!showNativeDebug) return const SizedBox.shrink();
-    final mono = TextStyle(color: T.text, fontSize: 12, fontFamily: 'Courier', height: 1.4);
+    final mono = TextStyle(
+        color: T.text, fontSize: 12, fontFamily: 'Courier', height: 1.4);
     return Scaffold(
       backgroundColor: T.bg,
       appBar: AppBar(
@@ -166,18 +173,30 @@ class _BuzzDemoScreenState extends State<BuzzDemoScreen> {
           children: [
             _box(Text(_statusLines().join('\n'), style: mono)),
             const SizedBox(height: 12),
-            _step('1', 'Allow Screen Time', () => _run('Screen Time', (_) => _repo.requestAuthorization())),
-            _step('2', 'Allow notifications', () => _run('Notifications', (d) => d.requestNotifications())),
-            _step('3', 'Connect puck (Apple pairing card)', () => _run('Connect puck', (d) async {
-                  await d.connectPuck();
-                  return 'tap the SAGE Puck card, then watch "puck READY" above';
-                })),
-            _step('4', 'Test buzz (if iOS asks to pair, tap Pair)', () => _run('Test buzz', (d) => d.testBuzz())),
-            _step('4b', 'Stop puck (back to idle)', () => _run('Stop puck', (d) => d.stopPuck())),
-            _step('5', 'Pick apps (choose TikTok)', () => _run('Pick apps', (d) async {
-                  final r = await d.pickApps();
-                  return r == null ? 'cancelled' : '${r['apps']} apps, ${r['categories']} categories';
-                })),
+            _step('1', 'Allow Screen Time',
+                () => _run('Screen Time', (_) => _repo.requestAuthorization())),
+            _step('2', 'Allow notifications',
+                () => _run('Notifications', (d) => d.requestNotifications())),
+            _step(
+                '3',
+                'Connect puck (Apple pairing card)',
+                () => _run('Connect puck', (d) async {
+                      await d.connectPuck();
+                      return 'tap the SAGE Puck card, then watch "puck READY" above';
+                    })),
+            _step('4', 'Test buzz (if iOS asks to pair, tap Pair)',
+                () => _run('Test buzz', (d) => d.testBuzz())),
+            _step('4b', 'Stop puck (back to idle)',
+                () => _run('Stop puck', (d) => d.stopPuck())),
+            _step(
+                '5',
+                'Pick apps (choose TikTok)',
+                () => _run('Pick apps', (d) async {
+                      final r = await d.pickApps();
+                      return r == null
+                          ? 'cancelled'
+                          : '${r['apps']} apps, ${r['categories']} categories';
+                    })),
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Wrap(
@@ -189,15 +208,19 @@ class _BuzzDemoScreenState extends State<BuzzDemoScreen> {
                     ChoiceChip(
                       label: Text('$m min'),
                       selected: _minutes == m,
-                      onSelected: _busy ? null : (_) => setState(() => _minutes = m),
+                      onSelected:
+                          _busy ? null : (_) => setState(() => _minutes = m),
                     ),
                 ],
               ),
             ),
-            _step('7', 'Start demo ($_minutes min)', () => _run('Start demo', (d) async {
-                  await d.startDemo(_minutes);
-                  return 'running. Now press Home, open TikTok, use it $_minutes min';
-                })),
+            _step(
+                '7',
+                'Start demo ($_minutes min)',
+                () => _run('Start demo', (d) async {
+                      await d.startDemo(_minutes);
+                      return 'running. Now press Home, open TikTok, use it $_minutes min';
+                    })),
             const SizedBox(height: 4),
             _box(Text(
               'For the video: before step 7, "Puck mode" must say idle (else press 4b). '
@@ -210,18 +233,22 @@ class _BuzzDemoScreenState extends State<BuzzDemoScreen> {
             const SizedBox(height: 12),
             Wrap(spacing: 8, runSpacing: 8, children: [
               OutlinedButton(
-                onPressed: _busy ? null : () => _run('Stop demo', (d) => d.stopDemo()),
+                onPressed:
+                    _busy ? null : () => _run('Stop demo', (d) => d.stopDemo()),
                 child: const Text('Stop demo'),
               ),
               OutlinedButton(
-                onPressed: _busy ? null : () => _run('Forget puck', (d) => d.forgetPuck()),
+                onPressed: _busy
+                    ? null
+                    : () => _run('Forget puck', (d) => d.forgetPuck()),
                 child: const Text('Forget puck'),
               ),
             ]),
             const SizedBox(height: 12),
             _box(
               _log.isEmpty
-                  ? Text('Log is empty.', style: TextStyle(color: T.sub, fontSize: 12))
+                  ? Text('Log is empty.',
+                      style: TextStyle(color: T.sub, fontSize: 12))
                   : SelectableText(_log.join('\n'), style: mono),
             ),
           ],

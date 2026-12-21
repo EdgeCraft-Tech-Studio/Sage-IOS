@@ -60,8 +60,13 @@ final class DemoBridge {
                 guard let self = self else { return reply.failure(.internalError, method: method) }
                 guard let picked = picked else { return reply.success(NSNull()) } // cancelled
                 do {
-                    let data = try JSONEncoder().encode(picked)
-                    try SelectionStore.appGroup().saveBlob(data)
+                    // Same storage format as the real app setup; existing names and stars are kept.
+                    let next = SageSelection.make(from: picked, keeping: try? SageSelectionStore.load())
+                    if next.isEmpty {
+                        try SageSelectionStore.clear() // nothing picked: an empty selection is never saved
+                    } else {
+                        try SageSelectionStore.save(next)
+                    }
                     reply.success(self.counts(picked))
                 } catch is AppGroupError {
                     reply.failure(.unsupportedEnvironment, method: method)
@@ -146,8 +151,7 @@ final class DemoBridge {
     }
 
     private func loadSelection() -> FamilyActivitySelection? {
-        guard let data = (try? SelectionStore.appGroup())?.loadBlob() else { return nil }
-        return try? JSONDecoder().decode(FamilyActivitySelection.self, from: data)
+        (try? SageSelectionStore.load())?.selection
     }
 
     private func hasAnything(_ selection: FamilyActivitySelection) -> Bool {

@@ -3,7 +3,10 @@ import 'package:get/get.dart';
 import 'package:sage/common/widgets/sage_painters.dart';
 import 'package:sage/common/widgets/sage_visuals.dart';
 import 'package:sage/common/widgets/sage_widgets.dart';
+import 'package:sage/core/native/models/app_selection.dart';
 import 'package:sage/data/mock/mock_data.dart';
+import 'package:sage/features/apps/app_selection_controller.dart';
+import 'package:sage/features/apps/app_setup.dart';
 import 'package:sage/features/authentication/controller/auth_controller.dart';
 import 'package:sage/features/main/controller/dashboard_controller.dart';
 import 'package:sage/features/main/controller/main_controller.dart';
@@ -190,12 +193,20 @@ class SettingsScreen extends StatelessWidget {
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
             child: Column(children: [
-              _Row(
-                  label: 'Monitored apps',
-                  value: p.struggleApps.length == kApps.length
-                      ? 'ALL'
-                      : '${p.struggleApps.length}',
-                  onTap: () => m.open(OverlayKind.apps)),
+              Obx(() {
+                final apps = Get.find<AppSelectionController>();
+                final native = apps.isNative;
+                return _Row(
+                    label: 'Monitored apps',
+                    lead: native ? const AppsAttentionDot() : null,
+                    value: native
+                        ? appsSettingsValue(
+                            apps.status.value, apps.summary.value)
+                        : (p.struggleApps.length == kApps.length
+                            ? 'ALL'
+                            : '${p.struggleApps.length}'),
+                    onTap: () => m.open(OverlayKind.apps));
+              }),
               _ToggleRow(
                   label: 'Notifications',
                   value: p.notif,
@@ -313,9 +324,17 @@ class SettingsScreen extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.label, this.value, this.onTap, this.last = false});
+  const _Row(
+      {required this.label,
+      this.value,
+      this.onTap,
+      this.last = false,
+      this.lead});
   final String label;
   final String? value;
+
+  /// Optional small marker before the value (e.g. the gold "needs you" dot).
+  final Widget? lead;
   final VoidCallback? onTap;
   final bool last;
 
@@ -331,6 +350,7 @@ class _Row extends StatelessWidget {
                       BorderSide(color: last ? Colors.transparent : T.line))),
           child: Row(children: [
             Expanded(child: Text(label, style: ts(15))),
+            if (lead != null) lead!,
             if (value != null)
               Flexible(
                   child: Padding(
@@ -490,8 +510,197 @@ class _LimitSliderState extends State<_LimitSlider> {
 }
 
 /// Overlay: pick which apps SAGE watches.
+/// Real iPhone: the saved selection + "Edit apps" (Apple's picker). Elsewhere: the preview list.
 class AppsManagerScreen extends StatelessWidget {
   const AppsManagerScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Get.find<AppSelectionController>().isNative
+          ? const _AppsManagerNative()
+          : const _AppsManagerPreview();
+}
+
+class _AppsManagerNative extends StatefulWidget {
+  const _AppsManagerNative();
+
+  @override
+  State<_AppsManagerNative> createState() => _AppsManagerNativeState();
+}
+
+class _AppsManagerNativeState extends State<_AppsManagerNative>
+    with AppPickerActions<_AppsManagerNative> {
+  @override
+  void initState() {
+    super.initState();
+    fireAndForget(apps.recheck);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final m = Get.find<MainController>();
+    return FadeIn(
+      child: Container(
+        color: T.bg,
+        padding: EdgeInsets.fromLTRB(22, kTop + 8, 22, 0),
+        child: Obx(() {
+          final status = apps.status.value;
+          final summary = apps.summary.value;
+          final busy = apps.busy.value;
+          final returning = apps.knownNames.isNotEmpty;
+
+          Widget card;
+          String button;
+          VoidCallback? action;
+          const mode = AppSetupMode.settings;
+          switch (status) {
+            case AppsStatus.unknown:
+            case AppsStatus.unavailable:
+              card = const SizedBox(
+                  key: ValueKey('loading'),
+                  height: 120,
+                  child: Center(child: CircularProgressIndicator.adaptive()));
+              button = 'Choose apps';
+              action = null;
+            case AppsStatus.accessOff:
+              card = AppSetupNotice(
+                key: const ValueKey('off'),
+                outcome: AppPickOutcome.needsPermission,
+                busy: busy,
+                onAllow: () => fireAndForget(() => allowAccess(mode)),
+                onRetry: () {},
+              );
+              button = 'Turn on Screen Time';
+              action = () => fireAndForget(() => allowAccess(mode));
+            case AppsStatus.repick:
+              card = _InfoCard(
+                key: const ValueKey('repick'),
+                title: 'Pick your apps again',
+                body:
+                    'Screen Time was turned off, so Apple cleared your list. Your names are saved: tap them while naming.',
+              );
+              button = 'Pick apps again';
+              action = () => fireAndForget(() => pickApps(AppSetupMode.repick));
+            case AppsStatus.needsSetup:
+              card = _InfoCard(
+                key: const ValueKey('empty'),
+                title: returning ? 'Welcome back!' : 'No apps picked yet',
+                body: returning
+                    ? 'Your app names are saved. Apple’s list starts empty on this phone, so pick your apps again.'
+                    : 'Choose the apps that pull you in. Only these count toward your daily limit.',
+              );
+              button = 'Choose apps';
+              action = () => fireAndForget(() => pickApps(mode));
+            case AppsStatus.needsNames:
+            case AppsStatus.ready:
+              card = AppCard(
+                key: const ValueKey('list'),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(summary?.countText ?? '',
+                        style: ts(15, w: FontWeight.w800)),
+                    if (status == AppsStatus.needsNames)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                            summary?.unnamedCount == 1
+                                ? '1 app needs a name'
+                                : '${summary?.unnamedCount ?? 0} apps need a name',
+                            style: ts(13, w: FontWeight.w700, c: T.gold)),
+                      ),
+                    const SizedBox(height: 14),
+                    if (summary != null && !summary.isEmpty)
+                      PickedAppsView(summary: summary),
+                  ],
+                ),
+              );
+              button =
+                  status == AppsStatus.needsNames ? 'Name them' : 'Edit apps';
+              action = () => fireAndForget(() => pickApps(mode));
+          }
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Tap(
+                  onTap: busy ? null : m.close,
+                  child: Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: Text('‹  Back', style: ts(15, c: T.sub)))),
+              Text('Monitored apps', style: ts(26, w: FontWeight.w700)),
+              Padding(
+                  padding: const EdgeInsets.only(top: 6, bottom: 16),
+                  child: Text(
+                      'Only these count toward your daily limit. Starred ones get Sage’s closest eye.',
+                      style: ts(14, c: T.sub, lh: 20))),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.only(bottom: 40),
+                  children: [
+                    AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 250),
+                        child: card),
+                    if (issue != null && status != AppsStatus.accessOff)
+                      AppSetupNotice(
+                          outcome: issue!,
+                          busy: busy,
+                          onAllow: () => fireAndForget(() => allowAccess(mode)),
+                          onRetry: () => fireAndForget(() => pickApps(mode))),
+                    const SizedBox(height: 20),
+                    SageButton(
+                      label: busy ? 'Opening…' : button,
+                      disabled: busy || action == null,
+                      onPressed: action,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 14),
+                      child: Text(
+                        'Apple keeps the real app list private on your iPhone. Sage only sees the names you type, and keeps them with your account.',
+                        textAlign: TextAlign.center,
+                        style: ts(12.5, c: T.sub, lh: 18),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+}
+
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({super.key, required this.title, required this.body});
+  final String title, body;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+        borderColor: T.gold.withAlpha(0x66),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: TinyLeaf(size: 20, color: T.gold),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: ts(16, w: FontWeight.w800)),
+                const SizedBox(height: 6),
+                Text(body, style: ts(14, c: T.sub, lh: 20)),
+              ],
+            ),
+          ),
+        ]),
+      );
+}
+
+class _AppsManagerPreview extends StatelessWidget {
+  const _AppsManagerPreview();
 
   @override
   Widget build(BuildContext context) {

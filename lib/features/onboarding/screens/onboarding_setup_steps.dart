@@ -2,8 +2,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:sage/common/widgets/sage_painters.dart';
+import 'package:sage/common/widgets/sage_visuals.dart';
 import 'package:sage/common/widgets/sage_widgets.dart';
+import 'package:sage/core/native/models/app_selection.dart';
 import 'package:sage/data/mock/mock_data.dart';
+import 'package:sage/features/apps/app_selection_controller.dart';
+import 'package:sage/features/apps/app_setup.dart';
 import 'package:sage/features/main/controller/user_controller.dart';
 import 'package:sage/features/onboarding/controller/onboarding_controller.dart';
 import 'package:sage/utils/constants/sage_constants.dart';
@@ -121,14 +125,47 @@ class _ObLimitState extends State<ObLimit> {
 }
 
 // ── Permission ───────────────────────────────────────────────────────────────
-class ObPermission extends StatelessWidget {
+class ObPermission extends StatefulWidget {
   const ObPermission({super.key});
 
   @override
+  State<ObPermission> createState() => _ObPermissionState();
+}
+
+class _ObPermissionState extends State<ObPermission> {
+  final _ob = Get.find<OnboardingController>();
+  final _once = OnceAtATime();
+  bool _busy = false;
+
+  /// True after the user said no (or Apple's sheet failed): shows the friendly "later" options.
+  bool _declined = false;
+
+  /// Skipping is always allowed: Sage reminds the user later (top card + Settings).
+  void _later() {
+    fireAndForget(Get.find<AppSelectionController>().markSkipped);
+    _ob.next();
+  }
+
+  Future<void> _allow() async {
+    await _once.run(() async {
+      setState(() => _busy = true);
+      final ok = await _ob.requestTrackingAccess();
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _declined = !ok;
+      });
+      if (ok) {
+        hap(Haptic.success);
+        _ob.next();
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final ob = Get.find<OnboardingController>();
     final h = MediaQuery.sizeOf(context).height;
-    final big = h < 700 ? 34.0 : 42.0; // smaller headline on short phones
+    final big = h < 700 ? 34.0 : 40.0; // smaller headline on short phones
     return FadeIn(
       child: Padding(
         padding: EdgeInsets.fromLTRB(30, kTop + 8, 30, 0),
@@ -137,10 +174,10 @@ class ObPermission extends StatelessWidget {
           children: [
             GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: ob.back,
+              onTap: _busy ? null : _ob.back,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Text('‹', style: ts(24, c: T.sub)),
+                child: Text('‹  Back', style: ts(15, c: T.sub)),
               ),
             ),
             Expanded(
@@ -149,31 +186,40 @@ class ObPermission extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('ONE RULE',
+                    Text('ONE QUICK YES',
                         style: ts(12, w: FontWeight.w800, c: T.gold, ls: 3)),
                     const SizedBox(height: 18),
-                    Text('TRACK ALL\nAPPS OR\nNOTHING\nAT ALL.',
+                    Text('Let Sage see\nyour screen\ntime.',
                         style: ts(big,
-                            w: FontWeight.w800, lh: big * 1.095, ls: -0.5)),
+                            w: FontWeight.w800, lh: big * 1.12, ls: -0.5)),
                     const SizedBox(height: 18),
                     Text(
-                      "SAGE watches your whole phone — every app's screen time. No cherry-picking the easy ones, no cheating yourself. It's the only way your breakdown is real and your mentor can be honest.",
+                      'Apple will ask you once. Then you choose which apps Sage counts, and Sage helps you keep them in check.',
                       style: ts(16, c: T.sub, lh: 24),
                     ),
-                    const SizedBox(height: 16),
-                    Text.rich(
-                      TextSpan(
-                        style: ts(13, c: T.sub, lh: 20),
-                        children: [
-                          const TextSpan(text: 'We only ever see '),
-                          TextSpan(
-                              text: 'time per app',
-                              style: ts(13, w: FontWeight.w700, lh: 20)),
-                          const TextSpan(
-                              text:
-                                  " — never what's on your screen, never your messages. We never sell your data."),
-                        ],
-                      ),
+                    const SizedBox(height: 18),
+                    const _PrivacyLine(
+                        icon: Icons.lock_rounded,
+                        text: 'Which apps you use stays on your iPhone.'),
+                    const _PrivacyLine(
+                        icon: Icons.visibility_off_rounded,
+                        text: 'Never your screen, never your messages.'),
+                    const _PrivacyLine(
+                        icon: Icons.favorite_rounded,
+                        text: 'We never sell your data.'),
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOutCubic,
+                      child: _declined
+                          ? AppCard(
+                              margin: const EdgeInsets.only(top: 14),
+                              borderColor: T.gold.withAlpha(0x66),
+                              child: Text(
+                                'No worries. You can turn it on any time in iPhone Settings › Screen Time, or try again now.',
+                                style: ts(14, c: T.sub, lh: 20),
+                              ),
+                            )
+                          : const SizedBox(width: double.infinity),
                     ),
                     const SizedBox(height: 20),
                   ],
@@ -185,21 +231,27 @@ class ObPermission extends StatelessWidget {
               child: Column(
                 children: [
                   SageButton(
-                    label: 'Track everything',
-                    onPressed: () async {
-                      await ob
-                          .requestTrackingAccess(); // TODO(native): request Screen Time authorization / pair puck
-                      ob.next();
-                    },
+                    label: _busy
+                        ? 'Waiting for Apple…'
+                        : (_declined ? 'Try again' : 'Allow Screen Time'),
+                    disabled: _busy,
+                    onPressed: _allow,
                   ),
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: ob.back,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 16),
-                      child: Text('not for me', style: ts(14, c: T.sub)),
-                    ),
-                  ),
+                  if (_declined)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _TextLink(
+                            label: 'Open Settings',
+                            onTap: () => fireAndForget(
+                                Get.find<AppSelectionController>()
+                                    .openSystemSettings)),
+                        Text('·', style: ts(14, c: T.sub)),
+                        _TextLink(label: 'Set up later', onTap: _later),
+                      ],
+                    )
+                  else
+                    _TextLink(label: 'Not now', onTap: _busy ? null : _later),
                 ],
               ),
             ),
@@ -210,7 +262,177 @@ class ObPermission extends StatelessWidget {
   }
 }
 
+class _PrivacyLine extends StatelessWidget {
+  const _PrivacyLine({required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Row(children: [
+          Icon(icon, size: 17, color: T.gold),
+          const SizedBox(width: 10),
+          Expanded(child: Text(text, style: ts(14, c: T.text, lh: 20))),
+        ]),
+      );
+}
+
+class _TextLink extends StatelessWidget {
+  const _TextLink({required this.label, required this.onTap});
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 16, 12, 4),
+          child: Text(label, style: ts(14, c: T.sub)),
+        ),
+      );
+}
+
 // ── Apps ─────────────────────────────────────────────────────────────────────
+// Real iPhone: Apple's picker in a native sheet (pick → name → star), see AppSelectionController.
+// Windows / Android / tests: the old bubble list, so the flow can still be clicked through.
+class ObApps extends StatelessWidget {
+  const ObApps({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Get.find<AppSelectionController>().isNative
+          ? const _ObAppsNative()
+          : const _ObAppsPreview();
+}
+
+class _ObAppsNative extends StatefulWidget {
+  const _ObAppsNative();
+
+  @override
+  State<_ObAppsNative> createState() => _ObAppsNativeState();
+}
+
+class _ObAppsNativeState extends State<_ObAppsNative>
+    with AppPickerActions<_ObAppsNative> {
+  final _ob = Get.find<OnboardingController>();
+
+  @override
+  void initState() {
+    super.initState();
+    // Coming back to this step (or access just granted): show what is saved now.
+    fireAndForget(apps.recheck);
+  }
+
+  void _later() {
+    fireAndForget(apps.markSkipped);
+    _ob.next();
+  }
+
+  @override
+  Widget build(BuildContext context) => Obx(() {
+        final summary = apps.summary.value;
+        final busy = apps.busy.value;
+        final shown = summary != null && summary.isComplete ? summary : null;
+        final has = shown != null;
+        return StepShell(
+          onBack: busy ? null : _ob.back,
+          kicker: 'YOUR APPS',
+          title: has
+              ? 'Nice. Sage will\ncount these.'
+              : 'Which apps\npull you in?',
+          sub: has
+              ? 'Starred ones get Sage’s closest eye. You can change this any time in Settings.'
+              : 'Pick the apps that eat your time. Only these count toward your daily limit.',
+          bottomInset: 34,
+          bottom: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SageButton(
+                label:
+                    busy ? 'Opening…' : (has ? 'Continue' : 'Choose my apps'),
+                disabled: busy,
+                onPressed: has
+                    ? _ob.next
+                    : () =>
+                        fireAndForget(() => pickApps(AppSetupMode.onboarding)),
+              ),
+              _TextLink(
+                label: has ? 'Change apps' : 'I’ll do it later',
+                onTap: busy
+                    ? null
+                    : (has
+                        ? () => fireAndForget(
+                            () => pickApps(AppSetupMode.onboarding))
+                        : _later),
+              ),
+            ],
+          ),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(26, 22, 26, 0),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 280),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                child: shown != null
+                    ? _PickedCard(key: const ValueKey('picked'), summary: shown)
+                    : const Column(
+                        key: ValueKey('intro'),
+                        children: [
+                          AppsIntroArt(),
+                          SizedBox(height: 8),
+                          AppSetupSteps()
+                        ],
+                      ),
+              ),
+            ),
+            if (issue != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 26),
+                child: AppSetupNotice(
+                  outcome: issue!,
+                  busy: busy,
+                  onAllow: () =>
+                      fireAndForget(() => allowAccess(AppSetupMode.onboarding)),
+                  onRetry: () =>
+                      fireAndForget(() => pickApps(AppSetupMode.onboarding)),
+                ),
+              ),
+            const SizedBox(height: 40),
+          ],
+        );
+      });
+}
+
+class _PickedCard extends StatelessWidget {
+  const _PickedCard({super.key, required this.summary});
+  final AppSelectionSummary summary;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              TinyLeaf(size: 18, color: T.good),
+              const SizedBox(width: 10),
+              Expanded(
+                child:
+                    Text(summary.countText, style: ts(15, w: FontWeight.w800)),
+              ),
+              if (summary.items.any((i) => i.starred))
+                Text('${summary.items.where((i) => i.starred).length}/3 ★',
+                    style: ts(13, w: FontWeight.w700, c: T.gold)),
+            ]),
+            const SizedBox(height: 14),
+            PickedAppsView(summary: summary),
+          ],
+        ),
+      );
+}
+
 class _Bubbles extends StatelessWidget {
   const _Bubbles({required this.selected, required this.onToggle});
   final List<String> selected;
@@ -266,72 +488,51 @@ class _BubbleState extends State<_Bubble> {
       );
 }
 
-class ObApps extends StatefulWidget {
-  const ObApps({super.key});
+/// Off iPhone (Windows, Android, tests): a simple list so the flow can be clicked through.
+class _ObAppsPreview extends StatefulWidget {
+  const _ObAppsPreview();
 
   @override
-  State<ObApps> createState() => _ObAppsState();
+  State<_ObAppsPreview> createState() => _ObAppsPreviewState();
 }
 
-class _ObAppsState extends State<ObApps> {
+class _ObAppsPreviewState extends State<_ObAppsPreview> {
   final _user = Get.find<UserController>();
   final _ob = Get.find<OnboardingController>();
-  int _sub = 0; // 0 = work apps, 1 = struggle apps
-  late final List<String> _work = List.of(_user.profile.value.workApps);
-  late final List<String> _str = List.of(_user.profile.value.struggleApps);
+  late final List<String> _picked = List.of(_user.profile.value.struggleApps);
 
-  void _toggle(List<String> list, String a) =>
-      setState(() => list.contains(a) ? list.remove(a) : list.add(a));
-
-  Widget _scroller(List<String> list) => Expanded(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 22, 24, 110),
-          child: _Bubbles(selected: list, onToggle: (a) => _toggle(list, a)),
-        ),
-      );
+  void _toggle(String a) =>
+      setState(() => _picked.contains(a) ? _picked.remove(a) : _picked.add(a));
 
   @override
-  Widget build(BuildContext context) {
-    if (_sub == 0) {
-      return StepShell(
-        key: const ValueKey('work'),
+  Widget build(BuildContext context) => StepShell(
         onBack: _ob.back,
         kicker: 'YOUR APPS',
-        title: 'Which apps are for work?',
-        sub:
-            'These won’t count against your limit. Sage is watching — don’t pad the list. 😉',
+        title: 'Which apps pull you in?',
+        sub: 'Preview list. On iPhone you pick them in Apple’s list instead.',
         scroll: false,
         bottomInset: 40,
         bottom: SageButton(
-          label:
-              _work.isNotEmpty ? 'Continue (${_work.length})' : 'None of these',
+          label: _picked.isNotEmpty
+              ? 'That’s me (${_picked.length})'
+              : 'Skip for now',
           onPressed: () {
-            _user.up((p) => p.copyWith(workApps: List.of(_work)));
-            setState(() => _sub = 1);
+            _user.up((p) => p.copyWith(
+                struggleApps: List.of(_picked),
+                appLabels: List.of(_picked),
+                workApps: const <String>[]));
+            _ob.next();
           },
         ),
-        children: [_scroller(_work)],
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 22, 24, 110),
+              child: _Bubbles(selected: _picked, onToggle: _toggle),
+            ),
+          ),
+        ],
       );
-    }
-    return StepShell(
-      key: const ValueKey('struggle'),
-      onBack: () => setState(() => _sub = 0),
-      kicker: 'YOUR APPS',
-      title: 'Which do you struggle to put down?',
-      sub:
-          'The honest ones. Sage will track these hardest and tell you, week by week, if you’re winning.',
-      scroll: false,
-      bottomInset: 40,
-      bottom: SageButton(
-        label: _str.isNotEmpty ? 'That’s me (${_str.length})' : 'Skip for now',
-        onPressed: () {
-          _user.up((p) => p.copyWith(struggleApps: List.of(_str)));
-          _ob.next();
-        },
-      ),
-      children: [_scroller(_str)],
-    );
-  }
 }
 
 // ── Connect puck ─────────────────────────────────────────────────────────────

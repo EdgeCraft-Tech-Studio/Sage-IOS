@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:get/get.dart';
 import 'package:sage/common/widgets/sage_widgets.dart';
+import 'package:sage/features/apps/app_setup.dart';
 import 'package:sage/features/circle/screens/circle_screen.dart';
 import 'package:sage/features/limits/screens/limit_flow_screen.dart';
 import 'package:sage/features/main/controller/dashboard_controller.dart';
@@ -15,6 +16,7 @@ import 'package:sage/features/main/screens/sage_age_screen.dart';
 import 'package:sage/features/mentor/screens/mentor_screen.dart';
 import 'package:sage/features/settings/screens/settings_screen.dart';
 import 'package:sage/features/trends/screens/trends_screen.dart';
+import 'package:sage/utils/constants/sage_constants.dart';
 import 'package:sage/utils/constants/sage_theme.dart';
 import 'package:sage/utils/helpers/helpers.dart';
 
@@ -92,6 +94,13 @@ class NavigationMenu extends StatelessWidget {
                     m.tab.value = t;
                   },
                 ),
+              ),
+              // "Choose / name / pick your apps again" reminder. Only on the tabs, never over a flow.
+              Positioned(
+                left: 14,
+                right: 14,
+                top: kTop - 6,
+                child: const AppsReminderBanner(),
               ),
             ],
           );

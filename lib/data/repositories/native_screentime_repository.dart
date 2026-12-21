@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'package:sage/core/native/models/app_selection.dart';
 import 'package:sage/core/native/native_contract.dart';
 import 'package:sage/core/native/native_models.dart';
 import 'package:sage/core/native/screentime_channel.dart';
+import 'package:sage/utils/constants/sage_theme.dart';
 
 /// What the app needs from the native Screen Time layer. Two implementations:
 /// [NativeScreenTimeRepository] (real, iOS only) and [FakeScreenTimeRepository] (Windows, Android, tests).
@@ -19,6 +21,21 @@ abstract class ScreenTimeRepository {
   /// later call joins it. Never show a status read after a timeout as if it were the result of the request.
   Future<NativeAuthStatus> requestAuthorization();
   Future<bool> openSystemSettings();
+
+  /// Opens Apple's app picker + the naming screen. Null = cancelled.
+  /// Throws [NativeException] (notAuthorized when Screen Time access is missing).
+  Future<AppSelectionSummary?> presentAppSetup({
+    required AppSetupMode mode,
+    required SageColors theme,
+    List<String> knownNames = const <String>[],
+    bool fresh = false,
+  });
+
+  /// The saved selection (labels and counts), or null when none.
+  Future<AppSelectionSummary?> getAppSelection();
+
+  /// Deletes the saved selection from the phone.
+  Future<void> clearAppSelection();
 
   /// Errors on this stream are sanitized [NativeException]s. A listener decides how to react.
   Stream<NativeEvent> get events;
@@ -49,6 +66,23 @@ class NativeScreenTimeRepository implements ScreenTimeRepository {
 
   @override
   Future<bool> openSystemSettings() => _channel.openSystemSettings();
+
+  @override
+  Future<AppSelectionSummary?> presentAppSetup({
+    required AppSetupMode mode,
+    required SageColors theme,
+    List<String> knownNames = const <String>[],
+    bool fresh = false,
+  }) =>
+      _channel.presentActivityPicker(
+          mode: mode, theme: theme, knownNames: knownNames, fresh: fresh);
+
+  @override
+  Future<AppSelectionSummary?> getAppSelection() =>
+      _channel.getSelectionSummary();
+
+  @override
+  Future<void> clearAppSelection() => _channel.clearSelection();
 
   @override
   Stream<NativeEvent> get events => _channel.events;
@@ -98,6 +132,22 @@ class FakeScreenTimeRepository implements ScreenTimeRepository {
 
   @override
   Future<bool> openSystemSettings() async => false;
+
+  /// No native picker off iOS: screens use their non-native fallback instead of calling this.
+  @override
+  Future<AppSelectionSummary?> presentAppSetup({
+    required AppSetupMode mode,
+    required SageColors theme,
+    List<String> knownNames = const <String>[],
+    bool fresh = false,
+  }) async =>
+      null;
+
+  @override
+  Future<AppSelectionSummary?> getAppSelection() async => null;
+
+  @override
+  Future<void> clearAppSelection() async {}
 
   @override
   Stream<NativeEvent> get events => Stream<NativeEvent>.multi((controller) {

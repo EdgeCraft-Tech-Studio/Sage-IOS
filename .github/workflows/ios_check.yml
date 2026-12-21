@@ -94,7 +94,7 @@ jobs:
       - name: Check the built app
         run: |
           fail=0
-          for f in AppGroup StrictInput StorageBridge ScreenTimeBridge AuthorizationService BridgeRegistry PuckGatt DemoSignal PuckCentral DemoBridge DemoPicker ActivityMonitorExtension; do
+          for f in AppGroup StrictInput StorageBridge ScreenTimeBridge AuthorizationService BridgeRegistry PuckGatt DemoSignal PuckCentral DemoBridge DemoPicker AppLabels SageSelection AppSetupFlow AppSetupPresenter SelectionBridge ActivityMonitorExtension; do
             if find build/ios "$HOME/Library/Developer/Xcode/DerivedData" -name "$f.o" 2>/dev/null | grep -q .; then echo "PASS compiled: $f.swift"; else echo "FAIL not compiled: $f.swift"; fail=1; fi
           done
 

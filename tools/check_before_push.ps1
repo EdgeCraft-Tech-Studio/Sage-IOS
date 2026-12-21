@@ -65,6 +65,19 @@ $required = @(
     'ios/Runner/Shared/RoughUsage.swift',
     'ios/Runner/Shared/StrictInput.swift',
     'ios/SharedTests/StrictInputTests.swift',
+    'ios/Runner/Shared/AppLabels.swift',
+    'ios/SharedTests/AppLabelsTests.swift',
+    'ios/Runner/Selection/SageSelection.swift',
+    'ios/Runner/Selection/AppSetupFlow.swift',
+    'ios/Runner/Selection/AppSetupPresenter.swift',
+    'ios/Runner/Bridge/SelectionBridge.swift',
+    'lib/core/native/models/app_selection.dart',
+    'lib/features/apps/app_setup.dart',
+    'test/native/app_selection_test.dart',
+    'lib/data/repositories/app_labels_repository.dart',
+    'lib/features/apps/app_selection_controller.dart',
+    'test/apps/app_selection_controller_test.dart',
+    'supabase/step3_app_labels.sql',
     'ios/Runner.xcodeproj/project.pbxproj'
 )
 $missing = @($required | Where-Object { -not (Test-Path -LiteralPath $_) })
