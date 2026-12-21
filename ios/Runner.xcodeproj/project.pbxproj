@@ -10,6 +10,7 @@
 		129259B34AF4E4ECF2531248 /* RoughUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA7AC019907F00AE01863ABF /* RoughUsage.swift */; };
 		144A85C0199F512C5D41A58B /* RulesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0552F75540FCB2DA23886135 /* RulesStore.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
+		17EF313D6C5A56A0120CF328 /* AppSetupFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45D5AE597DC405276B287A30 /* AppSetupFlow.swift */; };
 		190DAD6477D3BD7C46D53530 /* Rules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C46E2E14A57DB9FAF290020 /* Rules.swift */; };
 		1E9B924B414886F6E6E0F454 /* DemoBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05BBB7C5AE276A5EB5958D69 /* DemoBridge.swift */; };
 		227128F97F8375279DE43FA3 /* AuthorizationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 055953AB1EBB63256022B0E7 /* AuthorizationService.swift */; };
@@ -19,8 +20,10 @@
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		3D43CF6BF56817F48E27DB87 /* ShieldReason.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E9D02BA5408119B9E7F68B /* ShieldReason.swift */; };
+		3E1D4F3D6AA4CE4978EDEBA8 /* AppSetupPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BA3DEE213EC66C485A8894A /* AppSetupPresenter.swift */; };
 		40438DABCB7A081441F853B3 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2778FD95990E92A29A825F3C /* AppGroup.swift */; };
 		4844F19F1E69B9A8DD212DFC /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 36F377B818E4F9D8BF5531E6 /* Pods_Runner.framework */; };
+		4A282010474945A830EDC86D /* SelectionBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 593099D539AB07606A049334 /* SelectionBridge.swift */; };
 		4C47F9DB098EAA16B0C25572 /* NamedStores.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54106DFE5F12FDEF3E8A0F9A /* NamedStores.swift */; };
 		4F0CDDF74560AF3B5B982E34 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AB4BAAB5F85C0EC1FA734378 /* Pods_RunnerTests.framework */; };
 		50BA2C5BBC18808D75FB71D3 /* DemoSignal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 566EF556C3273E4075930E8C /* DemoSignal.swift */; };
@@ -32,6 +35,7 @@
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
+		863C35ED329EACA88F34AE2D /* AppLabels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47017993BF1AC8626A91A341 /* AppLabels.swift */; };
 		911F13B6CC57DB8E7ACE6A6B /* ScreenTimeBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F7BFD440D3FA79BA9221C3A /* ScreenTimeBridge.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
@@ -39,6 +43,7 @@
 		98DB4151743285449B67F419 /* LadderStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0828FBC5B635B10A04DBA3EF /* LadderStore.swift */; };
 		9B6DF6D9ECA42AD80C0591D8 /* StorageBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2F8BCAF770CA442F22121BC /* StorageBridge.swift */; };
 		A93870DECB8F6BEDF18EBF70 /* EventLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35AE5E6310CD643AFF39022C /* EventLog.swift */; };
+		AA1381819385CFBC83AA6049 /* SageSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ACA5C5C17537951F2DC4976 /* SageSelection.swift */; };
 		ACBC0C11E8D75D4F6A6513CA /* PuckGatt.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF0E1CF7120109031B0E55CA /* PuckGatt.swift */; };
 		B6C79157AC3FF91CE3EFCCEB /* BridgeValidation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7823AFA99D5A0267F37F3CA4 /* BridgeValidation.swift */; };
 		B83B80763B0FFB3CA10A6623 /* ActivityMonitorExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7470223A55EF6E8CB8406809 /* ActivityMonitorExtension.swift */; };
@@ -98,8 +103,10 @@
 		055953AB1EBB63256022B0E7 /* AuthorizationService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AuthorizationService.swift; sourceTree = "<group>"; };
 		05BBB7C5AE276A5EB5958D69 /* DemoBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DemoBridge.swift; sourceTree = "<group>"; };
 		0828FBC5B635B10A04DBA3EF /* LadderStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LadderStore.swift; sourceTree = "<group>"; };
+		0ACA5C5C17537951F2DC4976 /* SageSelection.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SageSelection.swift; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
+		1BA3DEE213EC66C485A8894A /* AppSetupPresenter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppSetupPresenter.swift; sourceTree = "<group>"; };
 		23E030C3431CE801B7A33AA2 /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
 		2778FD95990E92A29A825F3C /* AppGroup.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppGroup.swift; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
@@ -110,10 +117,13 @@
 		39478ED5CBDBD8DF754330ED /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		42B948A9742C12FBBC530A2A /* BridgeContract.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BridgeContract.swift; sourceTree = "<group>"; };
+		45D5AE597DC405276B287A30 /* AppSetupFlow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppSetupFlow.swift; sourceTree = "<group>"; };
+		47017993BF1AC8626A91A341 /* AppLabels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppLabels.swift; sourceTree = "<group>"; };
 		4F7BFD440D3FA79BA9221C3A /* ScreenTimeBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenTimeBridge.swift; sourceTree = "<group>"; };
 		529B1DBF118F00372A59690D /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		54106DFE5F12FDEF3E8A0F9A /* NamedStores.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NamedStores.swift; sourceTree = "<group>"; };
 		566EF556C3273E4075930E8C /* DemoSignal.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DemoSignal.swift; sourceTree = "<group>"; };
+		593099D539AB07606A049334 /* SelectionBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SelectionBridge.swift; sourceTree = "<group>"; };
 		66A20A235DABAF95A99B179A /* StrictInput.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StrictInput.swift; sourceTree = "<group>"; };
 		722019CEEF079DDB6108E14B /* BridgeLog.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BridgeLog.swift; sourceTree = "<group>"; };
 		7470223A55EF6E8CB8406809 /* ActivityMonitorExtension.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ActivityMonitorExtension.swift; sourceTree = "<group>"; };
@@ -226,6 +236,7 @@
 				048F457DFAAF427A4953CDC2 /* ReportViewFactory.swift */,
 				4F7BFD440D3FA79BA9221C3A /* ScreenTimeBridge.swift */,
 				B2F8BCAF770CA442F22121BC /* StorageBridge.swift */,
+				593099D539AB07606A049334 /* SelectionBridge.swift */,
 			);
 			name = Bridge;
 			path = Bridge;
@@ -261,6 +272,7 @@
 				66A20A235DABAF95A99B179A /* StrictInput.swift */,
 				566EF556C3273E4075930E8C /* DemoSignal.swift */,
 				DF0E1CF7120109031B0E55CA /* PuckGatt.swift */,
+				47017993BF1AC8626A91A341 /* AppLabels.swift */,
 			);
 			name = Shared;
 			path = Shared;
@@ -330,6 +342,7 @@
 				817694DD2D28C3B7F06777E7 /* Shared */,
 				4CB7C620B92BA2E002766607 /* Puck */,
 				3F87B4D009EE4B410030385D /* Demo */,
+				A150ECB44F2AE1F8AF177F1A /* Selection */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -341,6 +354,17 @@
 				AB4BAAB5F85C0EC1FA734378 /* Pods_RunnerTests.framework */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		A150ECB44F2AE1F8AF177F1A /* Selection */ = {
+			isa = PBXGroup;
+			children = (
+				45D5AE597DC405276B287A30 /* AppSetupFlow.swift */,
+				1BA3DEE213EC66C485A8894A /* AppSetupPresenter.swift */,
+				0ACA5C5C17537951F2DC4976 /* SageSelection.swift */,
+			);
+			name = Selection;
+			path = Selection;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -617,6 +641,11 @@
 				64475D00CFCED17C9E26D431 /* PuckCentral.swift in Sources */,
 				1E9B924B414886F6E6E0F454 /* DemoBridge.swift in Sources */,
 				6DBD7FBE56C0563138E509EA /* DemoPicker.swift in Sources */,
+				4A282010474945A830EDC86D /* SelectionBridge.swift in Sources */,
+				863C35ED329EACA88F34AE2D /* AppLabels.swift in Sources */,
+				17EF313D6C5A56A0120CF328 /* AppSetupFlow.swift in Sources */,
+				3E1D4F3D6AA4CE4978EDEBA8 /* AppSetupPresenter.swift in Sources */,
+				AA1381819385CFBC83AA6049 /* SageSelection.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
