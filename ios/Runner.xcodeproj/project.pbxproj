@@ -51,6 +51,7 @@
 		BB85B432421171873683D6FA /* BridgeError.swift in Sources */ = {isa = PBXBuildFile; fileRef = C717B67F94277C7EDF49F936 /* BridgeError.swift */; };
 		D41A21D5797A65D0FD7DBF5F /* ActivityMonitorExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E7D82C5C1D69E5A104B2CB56 /* ActivityMonitorExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D615A87615A5DEC3ABC3BF20 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2778FD95990E92A29A825F3C /* AppGroup.swift */; };
+		E2AB566EFFE5404FE843D4F7 /* PickedAppsViewFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A939E96BDAE118DAA994A2A /* PickedAppsViewFactory.swift */; };
 		E4985839B0707DA0164FCB32 /* DemoSignal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 566EF556C3273E4075930E8C /* DemoSignal.swift */; };
 		FF03549A73D3EB4172EE0820 /* BridgeContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42B948A9742C12FBBC530A2A /* BridgeContract.swift */; };
 /* End PBXBuildFile section */
@@ -106,6 +107,7 @@
 		0ACA5C5C17537951F2DC4976 /* SageSelection.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SageSelection.swift; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
+		1A939E96BDAE118DAA994A2A /* PickedAppsViewFactory.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PickedAppsViewFactory.swift; sourceTree = "<group>"; };
 		1BA3DEE213EC66C485A8894A /* AppSetupPresenter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppSetupPresenter.swift; sourceTree = "<group>"; };
 		23E030C3431CE801B7A33AA2 /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
 		2778FD95990E92A29A825F3C /* AppGroup.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppGroup.swift; sourceTree = "<group>"; };
@@ -362,6 +364,7 @@
 				45D5AE597DC405276B287A30 /* AppSetupFlow.swift */,
 				1BA3DEE213EC66C485A8894A /* AppSetupPresenter.swift */,
 				0ACA5C5C17537951F2DC4976 /* SageSelection.swift */,
+				1A939E96BDAE118DAA994A2A /* PickedAppsViewFactory.swift */,
 			);
 			name = Selection;
 			path = Selection;
@@ -646,6 +649,7 @@
 				17EF313D6C5A56A0120CF328 /* AppSetupFlow.swift in Sources */,
 				3E1D4F3D6AA4CE4978EDEBA8 /* AppSetupPresenter.swift in Sources */,
 				AA1381819385CFBC83AA6049 /* SageSelection.swift in Sources */,
+				E2AB566EFFE5404FE843D4F7 /* PickedAppsViewFactory.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
