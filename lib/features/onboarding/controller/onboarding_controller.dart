@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' show EdgeInsets;
 import 'package:get/get.dart';
+import 'package:sage/core/native/native_contract.dart' show showNativeDebug;
 import 'package:sage/data/repositories/onboarding_repository.dart';
 import 'package:sage/features/main/controller/main_controller.dart';
 import 'package:sage/features/main/controller/user_controller.dart';
@@ -48,9 +49,13 @@ class OnboardingController extends GetxController {
     final ok = await _user.completeOnboardingRemote();
     saving.value = false;
     if (!ok) {
+      final reason = _user.lastSaveError;
+      // Test builds show the server's real reason; the store build keeps the friendly text.
       Get.snackbar(
         "Couldn't save your setup",
-        'Check your connection and tap Enter SAGE again.',
+        showNativeDebug && reason != null
+            ? 'Tap Enter SAGE again. Details: $reason'
+            : 'Check your connection and tap Enter SAGE again.',
         snackPosition: SnackPosition.BOTTOM,
         margin: const EdgeInsets.all(16),
         backgroundColor: T.card,

@@ -15,6 +15,9 @@ class NativeContract {
   static const String puckEvents = 'sage/puck/events';
   static const String reportViewType = 'sage/report';
 
+  /// The picked apps with Apple's real icons (display only). See PickedAppsViewFactory.swift.
+  static const String pickedAppsViewType = 'sage/pickedApps';
+
   /// Allowed range for timestamps: 2000-01-01 to 2100-01-01 (UTC), in milliseconds.
   static const int minTimestampMs = 946684800000;
   static const int maxTimestampMs = 4102444800000;

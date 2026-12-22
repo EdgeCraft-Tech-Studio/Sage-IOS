@@ -71,6 +71,7 @@ $required = @(
     'ios/Runner/Selection/AppSetupFlow.swift',
     'ios/Runner/Selection/AppSetupPresenter.swift',
     'ios/Runner/Bridge/SelectionBridge.swift',
+    'ios/Runner/Selection/PickedAppsViewFactory.swift',
     'lib/core/native/models/app_selection.dart',
     'lib/features/apps/app_setup.dart',
     'test/native/app_selection_test.dart',

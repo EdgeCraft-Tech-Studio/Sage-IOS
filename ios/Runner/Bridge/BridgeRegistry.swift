@@ -19,5 +19,11 @@ enum BridgeRegistry {
         } else {
             BridgeLog.failure("registerReportView", code: BridgeError.internalError.rawValue)
         }
+
+        if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SagePickedAppsView") {
+            registrar.register(PickedAppsViewFactory(), withId: BridgeContract.pickedAppsViewType)
+        } else {
+            BridgeLog.failure("registerPickedAppsView", code: BridgeError.internalError.rawValue)
+        }
     }
 }

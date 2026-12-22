@@ -10,6 +10,8 @@ enum BridgeContract {
     static let puckChannel = "sage/puck"
     static let puckEvents = "sage/puck/events"
     static let reportViewType = "sage/report"
+    /// The picked apps with Apple's real icons (display only). See PickedAppsViewFactory.
+    static let pickedAppsViewType = "sage/pickedApps"
 
     /// Allowed range for timestamps: 2000-01-01 to 2100-01-01 (UTC), in milliseconds.
     static let minTimestampMs: Int64 = 946_684_800_000

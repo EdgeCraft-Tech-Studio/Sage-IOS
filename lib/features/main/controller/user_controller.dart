@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:get/get.dart';
+import 'package:sage/core/network/api_client.dart';
 import 'package:sage/data/models/user_profile.dart';
 import 'package:sage/data/repositories/onboarding_repository.dart';
 import 'package:sage/data/repositories/profile_repository.dart';
@@ -122,15 +123,26 @@ class UserController extends GetxController {
     }
   }
 
+  /// Why the last [completeOnboardingRemote] failed (the server's own message), or null.
+  /// Shown only in test builds, so a server problem is never hidden behind "check your connection".
+  String? lastSaveError;
+
   /// Saves the finished onboarding to the server. Returns false if it could not be saved.
   Future<bool> completeOnboardingRemote() async {
+    lastSaveError = null;
     try {
       await _remote.save(profile.value, complete: true);
       onboarded.value = true;
       _remoteLoaded = true;
       _lastSynced = _sig(profile.value);
       return true;
-    } catch (_) {
+    } on ApiException catch (e) {
+      lastSaveError = e.isNetwork
+          ? 'network: ${e.message}'
+          : 'server ${e.status ?? '?'}${e.code == null ? '' : ' (${e.code})'}: ${e.message}';
+      return false;
+    } catch (e) {
+      lastSaveError = e.runtimeType.toString();
       return false;
     }
   }

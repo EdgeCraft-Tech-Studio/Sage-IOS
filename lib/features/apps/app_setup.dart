@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:sage/common/widgets/sage_painters.dart';
 import 'package:sage/common/widgets/sage_visuals.dart';
 import 'package:sage/common/widgets/sage_widgets.dart';
 import 'package:sage/core/native/models/app_selection.dart';
+import 'package:sage/core/native/native_contract.dart';
 import 'package:sage/features/apps/app_selection_controller.dart';
 import 'package:sage/features/main/controller/main_controller.dart';
 import 'package:sage/utils/constants/sage_theme.dart';
@@ -16,19 +18,46 @@ AppSelectionController get _apps => Get.find<AppSelectionController>();
 
 // ── Widgets ──────────────────────────────────────────────────────────────────
 
-/// The picked apps as soft chips: a gold star on the starred ones.
+/// The picked apps. On iPhone: Apple's real app icons with the user's names and stars (a native
+/// view, because only iOS can draw an icon from Apple's token). Elsewhere: soft chips.
 class PickedAppsView extends StatelessWidget {
   const PickedAppsView({super.key, required this.summary});
   final AppSelectionSummary summary;
 
+  /// Height of one native row. Must stay within 40...80 (checked in Swift).
+  static const double rowHeight = 52;
+
   @override
-  Widget build(BuildContext context) => Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final item in summary.items) _PickedChip(item: item),
-        ],
+  Widget build(BuildContext context) {
+    if (nativeActive && summary.items.isNotEmpty) {
+      // A new key whenever the list or the theme changes, so the native view is rebuilt with it.
+      final key = [
+        T.dark,
+        T.bg.toARGB32(),
+        for (final i in summary.items) '${i.kind.wire}:${i.label}:${i.starred}',
+      ].join('|');
+      return SizedBox(
+        height: summary.items.length * rowHeight,
+        width: double.infinity,
+        child: UiKitView(
+          key: ValueKey<String>(key),
+          viewType: NativeContract.pickedAppsViewType,
+          creationParams: <String, Object>{
+            'theme': nativeThemeArgs(T),
+            'rowHeight': rowHeight,
+          },
+          creationParamsCodec: const StandardMessageCodec(),
+        ),
       );
+    }
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final item in summary.items) _PickedChip(item: item),
+      ],
+    );
+  }
 }
 
 class _PickedChip extends StatelessWidget {

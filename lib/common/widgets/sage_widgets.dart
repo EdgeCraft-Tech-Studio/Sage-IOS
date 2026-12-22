@@ -431,7 +431,8 @@ class _WheelState extends State<Wheel> {
 
 // ── Layout shells ────────────────────────────────────────────────────────────
 /// Onboarding step layout. [children] are full-bleed (add [kPadH] yourself).
-/// [bottom] is pinned 46px above the bottom edge. [overlays] are absolute layers.
+/// [bottom] sits below the content, [bottomInset] above the bottom edge (it rises above the keyboard,
+/// never covering a text field). [overlays] are absolute layers.
 class StepShell extends StatelessWidget {
   const StepShell({
     super.key,
@@ -493,23 +494,34 @@ class StepShell extends StatelessWidget {
     final body = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [header, ...children]);
+    // The bottom button sits BELOW the content (never on top of it). When the keyboard opens, the
+    // screen shrinks, the button rides just above the keyboard, and the focused text field is
+    // scrolled into the space above the button, so what the user types is always visible.
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final content = scroll
+        ? SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.only(top: kTop + 8, bottom: 24),
+            child: body,
+          )
+        : Padding(padding: EdgeInsets.only(top: kTop + 8), child: body);
     return FadeIn(
       child: Stack(
         children: [
           Positioned.fill(
-            child: scroll
-                ? SingleChildScrollView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: EdgeInsets.only(top: kTop + 8, bottom: 160),
-                    child: body,
-                  )
-                : Padding(padding: EdgeInsets.only(top: kTop + 8), child: body),
+            child: Column(
+              children: [
+                Expanded(child: content),
+                if (bottom != null)
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                        26, 8, 26, keyboardOpen ? 12 : bottomInset),
+                    child: bottom!,
+                  ),
+              ],
+            ),
           ),
           ...overlays,
-          if (bottom != null)
-            Positioned(
-                left: 26, right: 26, bottom: bottomInset, child: bottom!),
         ],
       ),
     );
