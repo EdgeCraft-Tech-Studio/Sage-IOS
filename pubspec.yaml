@@ -3,7 +3,7 @@ description: SAGE - a mentor for your screen time.
 publish_to: 'none'
 version: 1.0.0+8
 
-environment: 
+environment:
   sdk: '>=3.3.0 <4.0.0'
 
 dependencies:
